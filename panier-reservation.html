@@ -213,6 +213,10 @@
     return Boolean(item && COUPLE_STAY_DURATIONS[String(item.slug || '').toLowerCase()]);
   }
 
+  function isMoraMora(item) {
+    return String(item?.slug || '').toLowerCase() === 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar';
+  }
+
   function stayDurationLabel(item) {
     if (!item) return '';
     const slug = String(item.slug || '').toLowerCase();
@@ -363,6 +367,7 @@
         const lastDate = item.booking_end_date || item.departure_date || item.options?.booking_end_date || item.options?.departure_date || '';
         return !lastDate || lastDate <= firstDate;
       }
+      if (isMoraMora(item)) return false;
       const startTime = itemStartTime(item);
       const endTime = itemEndTime(item);
       return !startTime || !endTime || endTime <= startTime;
@@ -444,10 +449,12 @@
                       <span class="material-symbols-outlined text-[18px] text-[#7dd3fc]">event</span>
                       <span><strong class="text-[#e0e8f0]">Date de l’événement :</strong> ${esc(formattedEventDate)}</span>
                     </span>
-                    <span class="flex items-center gap-1.5 bg-[#141c2e] px-3 py-1 rounded-lg border border-[#2a3a48]">
-                      <span class="material-symbols-outlined text-[18px] text-[#7dd3fc]">schedule</span>
-                      <span><strong class="text-[#e0e8f0]">Horaires :</strong> ${esc(startTime || 'À choisir')} – ${esc(endTime || 'À choisir')}</span>
-                    </span>
+                    ${!isMoraMora(item) ? `
+                      <span class="flex items-center gap-1.5 bg-[#141c2e] px-3 py-1 rounded-lg border border-[#2a3a48]">
+                        <span class="material-symbols-outlined text-[18px] text-[#7dd3fc]">schedule</span>
+                        <span><strong class="text-[#e0e8f0]">Horaires :</strong> ${esc(startTime || 'À choisir')} – ${esc(endTime || 'À choisir')}</span>
+                      </span>
+                    ` : ''}
                   `}
                   ${isCoupleStay(item) && stayDurationLabel(item) ? `
                     <span class="flex items-center gap-1.5 bg-[#141c2e] px-3 py-1 rounded-lg border border-[#2a3a48]">
