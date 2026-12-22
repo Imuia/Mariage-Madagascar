@@ -267,7 +267,7 @@
 <span class="material-symbols-outlined text-[20px]">shield_locked</span>
 </div>
 <div class="w-px h-5 bg-[#2a3a48]"></div>
-<div class="text-xs font-bold tracking-wider" id="paymentModeBadge">STRIPE TEST MODE</div>
+<div class="text-xs font-bold tracking-wider" id="paymentModeBadge">STRIPE LIVE MODE</div>
 </div>
 
 </div>
@@ -379,7 +379,7 @@
     const bankSelected = selectedPaymentMethod() === 'bank_transfer';
     bankTransferInfo.classList.toggle('hidden', !bankSelected);
     stripeSecurityInfo.classList.toggle('hidden', bankSelected);
-    paymentModeBadge.textContent = bankSelected ? 'VIREMENT BANCAIRE' : 'STRIPE TEST MODE';
+    paymentModeBadge.textContent = bankSelected ? 'VIREMENT BANCAIRE' : 'STRIPE LIVE MODE';
     const icon = document.getElementById('submitPaymentIcon');
     const label = document.getElementById('submitPaymentLabel');
     if (icon) icon.textContent = bankSelected ? 'account_balance' : 'payment';

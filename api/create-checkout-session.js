@@ -384,7 +384,7 @@ module.exports = async function handler(req, res) {
     }
 
     // Construction stricte et sécurisée des URLs absolues
-    const baseUrl = 'https://mariage-madagascar.vercel.app';
+    const baseUrl = 'https://www.mariage-madagascar.com';
     const successUrl = `${baseUrl}/confirmation-paiement.html?session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${baseUrl}/paiement-annule.html`;
 
