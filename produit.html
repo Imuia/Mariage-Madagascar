@@ -6,7 +6,22 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Mariage Madagascar — Produit</title>
 <meta id="metaDescription" content="Mariage Madagascar — expérience sur mesure." name="description"/>
-<link id="canonicalLink" href="https://mariage-madagascar.vercel.app/produit.html" rel="canonical"/>
+<link id="canonicalLink" rel="canonical" href="https://www.mariage-madagascar.com/"/>
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const querySlug = params.get('slug');
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const pathSlug = pathParts[0] === 'produit'
+      ? pathParts.slice(1).join('/')
+      : (pathParts.length === 1 && !pathParts[0].includes('.') ? pathParts[0] : '');
+    const slug = querySlug || pathSlug;
+    const canonical = document.getElementById('canonicalLink');
+    if (canonical && slug) {
+      canonical.href = window.location.origin + '/' + encodeURIComponent(slug);
+    }
+  })();
+</script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>

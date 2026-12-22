@@ -3,6 +3,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Article | Mariage Madagascar</title>
 <meta name="description" content="">
+<link id="articleCanonical" rel="canonical" href="https://www.mariage-madagascar.com/">
+<script>
+  (function () {
+    const querySlug = new URLSearchParams(window.location.search).get('slug');
+    const path = decodeURIComponent(window.location.pathname).replace(/^\\/+|\\/+$/g, '');
+    const pathSlug = path && !/\\.html?$/i.test(path) ? path : '';
+    const slug = querySlug || pathSlug;
+    const canonical = document.getElementById('articleCanonical');
+    if (canonical && slug) {
+      canonical.href = window.location.origin + '/' + encodeURIComponent(slug);
+    }
+  })();
+</script>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">

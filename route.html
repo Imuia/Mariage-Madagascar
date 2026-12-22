@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mariage Madagascar</title>
-  <meta name="robots" content="noindex,follow">
   <style>
     body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0e1a;color:#e0e8f0;font:16px Inter,Arial,sans-serif}
     main{max-width:560px;padding:32px;text-align:center}
@@ -22,6 +21,15 @@
     'use strict';
 
     const status = document.getElementById('route-status');
+    function markNoindex() {
+      let robots = document.querySelector('meta[name="robots"]');
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        document.head.appendChild(robots);
+      }
+      robots.content = 'noindex,follow';
+    }
     // Vercel ne transmet pas toujours le paramètre de réécriture selon la règle utilisée.
     // On privilégie ?slug=..., puis on récupère le slug directement dans l'URL publique.
     const querySlug = new URLSearchParams(window.location.search).get('slug');
@@ -29,12 +37,14 @@
     const slug = querySlug || (pathParts.length === 1 && !pathParts[0].includes('.') ? decodeURIComponent(pathParts[0]) : null);
 
     if (!slug) {
+      markNoindex();
       status.textContent = 'Cette page est introuvable.';
       return;
     }
 
     const config = window.MARIAGE_SUPABASE;
     if (!config || !config.url || !config.anonKey) {
+      markNoindex();
       status.textContent = 'Le service est temporairement indisponible. Veuillez réessayer plus tard.';
       console.error('Configuration Supabase absente dans supabase-config.js');
       return;
@@ -76,6 +86,7 @@
       });
 
       if (!isProduct && !isArticle) {
+        markNoindex();
         status.textContent = 'Aucun produit publié ni article publié ne correspond au slug « ' + cleanSlug + ' ». Vérifiez le slug et le statut de publication dans Supabase.';
         document.title = 'Page introuvable | Mariage Madagascar';
         console.warn('Slug non trouvé dans mm_products ou blog_posts :', cleanSlug);
@@ -101,6 +112,7 @@
       document.write(html);
       document.close();
     } catch (error) {
+      markNoindex();
       console.error('Erreur du routage produit/blog :', error);
       status.textContent = 'Impossible de charger cette page pour le moment. Veuillez réessayer.';
     }
