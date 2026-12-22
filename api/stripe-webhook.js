@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://qrkinjuhtyfptldlvdyg.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFya2luanVodHlmcHRsZGx2ZHlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4MzY3NzUsImV4cCI6MjEwNjQxMjc3NX0.rKo326yy_QALlLVH5FfFfzyRp_J6Fd6B3EnZhbdIj9I';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
@@ -210,15 +212,87 @@ Identifiants Stripe :
   }
 }
 
+// Vercel doit transmettre le corps brut pour permettre la vérification
+// cryptographique de la signature Stripe (ne pas parser le JSON avant).
+async function readRawBody(req) {
+  if (Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
+
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
+function verifyStripeSignature(rawBody, signatureHeader, webhookSecret) {
+  if (!signatureHeader || !webhookSecret) return false;
+
+  const parts = signatureHeader.split(',').reduce((acc, part) => {
+    const separator = part.indexOf('=');
+    if (separator > 0) {
+      const key = part.slice(0, separator);
+      const value = part.slice(separator + 1);
+      (acc[key] ||= []).push(value);
+    }
+    return acc;
+  }, {});
+
+  const timestamp = parts.t && parts.t[0];
+  const signatures = parts.v1 || [];
+  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
+
+  // Refuser les signatures trop anciennes ou datées dans le futur (tolérance 5 min).
+  const ageSeconds = Math.floor(Date.now() / 1000) - Number(timestamp);
+  if (Math.abs(ageSeconds) > 300) return false;
+
+  const signedPayload = Buffer.concat([
+    Buffer.from(`${timestamp}.`, 'utf8'),
+    rawBody
+  ]);
+  const expected = crypto.createHmac('sha256', webhookSecret).update(signedPayload).digest();
+
+  return signatures.some(signature => {
+    if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+    const received = Buffer.from(signature, 'hex');
+    return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+  });
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Méthode non autorisée.' });
   }
 
-  try {
-    const event = req.body;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error('[Webhook Stripe] STRIPE_WEBHOOK_SECRET non configuré.');
+    return res.status(500).json({ received: false, message: 'Configuration du webhook incomplète.' });
+  }
 
-    if (!event || !event.type) {
+  let rawBody;
+  try {
+    rawBody = await readRawBody(req);
+  } catch (err) {
+    console.error('[Webhook Stripe] Impossible de lire le corps brut:', err);
+    return res.status(400).json({ received: false, message: 'Corps de requête invalide.' });
+  }
+
+  const signature = req.headers['stripe-signature'];
+  if (!verifyStripeSignature(rawBody, signature, webhookSecret)) {
+    console.warn('[Webhook Stripe] Signature absente ou invalide. Requête rejetée.');
+    return res.status(400).json({ received: false, message: 'Signature Stripe invalide.' });
+  }
+
+  try {
+    let event;
+    try {
+      event = JSON.parse(rawBody.toString('utf8'));
+    } catch (_) {
+      return res.status(400).json({ received: false, message: 'JSON Stripe invalide.' });
+    }
+
+    if (!event || !event.type || !event.data || !event.data.object) {
       return res.status(400).json({ message: 'Événement Stripe invalide.' });
     }
 
@@ -327,3 +401,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ message: 'Erreur interne lors du traitement du webhook.' });
   }
 };
+
+// Désactiver le body parser intégré de Vercel : la signature Stripe
+// doit être vérifiée sur les octets exacts reçus.
+module.exports.config = { api: { bodyParser: false } };
