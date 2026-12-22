@@ -3,12 +3,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Article | Mariage Madagascar</title>
 <meta name="description" content="">
-<link id="articleCanonical" rel="canonical" href="https://www.mariage-madagascar.com/">
+<link id="articleCanonical" rel="canonical" href="https://www.mariage-madagascar.com/blog-article.html">
 <script>
   (function () {
     const querySlug = new URLSearchParams(window.location.search).get('slug');
-    const path = decodeURIComponent(window.location.pathname).replace(/^\\/+|\\/+$/g, '');
-    const pathSlug = path && !/\\.html?$/i.test(path) ? path : '';
+    const path = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, '');
+    const pathSlug = path && !/\.html?$/i.test(path) ? path : '';
     const slug = querySlug || pathSlug;
     const canonical = document.getElementById('articleCanonical');
     if (canonical && slug) {
