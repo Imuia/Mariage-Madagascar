@@ -151,7 +151,7 @@ async function loadRealPlanningData() {
       const day = String(d.getDate()).padStart(2, '0');
       const month = monthShorts[d.getMonth()] || '';
       const title = (ord.order_items && ord.order_items[0]) ? ord.order_items[0].product_name : 'Réservation';
-      const isPaid = ord.payment_status === 'paid' || ord.payment_status === 'project';
+      const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid' || String(ord.status || '').toLowerCase() === 'confirmed' || ord.payment_status === 'project';
 
       return `
         <div class="schedule-row">

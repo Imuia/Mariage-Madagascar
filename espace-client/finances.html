@@ -133,7 +133,7 @@
         orders.forEach(ord => {
           const amt = Number(ord.total_amount || 0);
           totalSum += amt;
-          const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid';
+          const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid' || String(ord.status || '').toLowerCase() === 'confirmed';
           if (isPaid) paidSum += amt;
 
           if (ord.booking_date) {
