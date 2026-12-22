@@ -56,6 +56,22 @@ function getPlainObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
+// Mora Mora est la seule prestation pour laquelle les heures ne sont pas requises.
+function isMoraMoraProduct(product) {
+  const normalize = value => String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  const slug = normalize(product && (product.slug || product.product_slug));
+  const name = normalize(product && (product.name || product.product_name));
+  return slug === 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar'
+    || name.includes('mariage-de-reve-au-mora-mora');
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
@@ -122,6 +138,14 @@ module.exports = async function handler(req, res) {
       const startTime = item.booking_start_time || item.event_start_time || itemOptions.booking_start_time || itemOptions.event_start_time || '';
       const endTime = item.booking_end_time || item.event_end_time || itemOptions.booking_end_time || itemOptions.event_end_time || '';
 
+      // Le produit est relu depuis Supabase avant toute validation métier.
+      const products = await supabaseFetch(`mm_products?id=eq.${item.product_id}&published=eq.true&limit=1`);
+      if (!products || products.length === 0) {
+        return res.status(400).json({ message: `Le produit "${item.name || 'inconnu'}" n'est plus disponible.` });
+      }
+      const dbProduct = products[0];
+      const moraMora = isMoraMoraProduct(dbProduct);
+
       if (!isValidIsoDate(bookingDate)) {
         return res.status(400).json({
           message: `La date de réservation doit être valide pour « ${item.name || 'cette prestation'} ».`
@@ -134,19 +158,12 @@ module.exports = async function handler(req, res) {
             message: `Les dates de début et de fin doivent être valides pour « ${item.name || 'cette prestation'} ». La date de fin doit être postérieure à la date de début.`
           });
         }
-      } else if (!isValidIsoTime(startTime) || !isValidIsoTime(endTime) || endTime <= startTime) {
+      } else if (!moraMora && (!isValidIsoTime(startTime) || !isValidIsoTime(endTime) || endTime <= startTime)) {
         return res.status(400).json({
-          message: `La date et les horaires sont obligatoires pour « ${item.name || 'cette prestation'} ». L’heure de fin doit être postérieure à l’heure de début.`
+          message: `La date et les horaires sont obligatoires pour « ${item.name || dbProduct.name || 'cette prestation'} ». L’heure de fin doit être postérieure à l’heure de début.`
         });
       }
 
-      // Requête Supabase pour récupérer le produit réel
-      const products = await supabaseFetch(`mm_products?id=eq.${item.product_id}&published=eq.true&limit=1`);
-      if (!products || products.length === 0) {
-        return res.status(400).json({ message: `Le produit "${item.name || 'inconnu'}" n'est plus disponible.` });
-      }
-
-      const dbProduct = products[0];
       let unitPrice = 0;
       let variationName = '';
 
@@ -189,10 +206,10 @@ module.exports = async function handler(req, res) {
           departure_date: bookingMode === 'duration' ? departureDate : null,
           booking_end_date: bookingMode === 'duration' ? departureDate : null,
           event_date: bookingMode === 'event' ? bookingDate : null,
-          booking_start_time: bookingMode === 'event' ? startTime : null,
-          event_start_time: bookingMode === 'event' ? startTime : null,
-          booking_end_time: bookingMode === 'event' ? endTime : null,
-          event_end_time: bookingMode === 'event' ? endTime : null
+          booking_start_time: bookingMode === 'event' && !moraMora ? startTime : null,
+          event_start_time: bookingMode === 'event' && !moraMora ? startTime : null,
+          booking_end_time: bookingMode === 'event' && !moraMora ? endTime : null,
+          event_end_time: bookingMode === 'event' && !moraMora ? endTime : null
         }
       });
 
@@ -301,7 +318,9 @@ module.exports = async function handler(req, res) {
               return `${label} : du ${details.arrival_date} au ${details.departure_date}`;
             }
             if (details.booking_mode === 'event') {
-              return `${label} : événement le ${details.event_date}, de ${details.booking_start_time} à ${details.booking_end_time}`;
+              return details.booking_start_time && details.booking_end_time
+                ? `${label} : événement le ${details.event_date}, de ${details.booking_start_time} à ${details.booking_end_time}`
+                : `${label} : événement le ${details.event_date}`;
             }
             return '';
           }),
