@@ -482,7 +482,19 @@
   }
 
   function isMoraMora(item) {
-    return String(item?.slug || '').toLowerCase() === 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar';
+    const expectedSlug = 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar';
+    const slug = String(item?.slug || item?.product_slug || item?.product?.slug || '').toLowerCase();
+    if (slug === expectedSlug) return true;
+
+    const name = String(item?.name || item?.product_name || item?.title || item?.product?.name || '')
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[–—-]/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+
+    return name.includes('mora mora') && name.includes('sainte marie');
   }
 
   function itemBookingMode(item) {
