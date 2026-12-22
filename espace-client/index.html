@@ -271,7 +271,7 @@
 </div>
 <div class="p-3 bg-surface-container-high/60 rounded-lg">
 <span class="text-[11px] text-on-surface-variant uppercase tracking-wider block">Météo Prévue</span>
-<span class="text-2xl font-bold text-secondary font-mono">29°C</span>
+<span class="text-2xl font-bold text-secondary font-mono">—</span>
 <span class="text-[10px] text-on-surface-variant block mt-1">Saison sèche idéale</span>
 </div>
 </div>
@@ -292,25 +292,25 @@
 </div>
 </div>
 <span class="px-2 py-1 rounded bg-surface-container text-[11px] font-mono font-medium text-primary border border-primary/20">
-                82 Invités
+                <span id="dash-rsvp-total">0</span> Invités
               </span>
 </div>
 <!-- RSVP Stats Breakdown -->
 <div class="my-6 grid grid-cols-3 gap-2 text-center">
 <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
 <span class="text-xs text-on-surface-variant block">Confirmés</span>
-<span class="text-lg font-bold text-primary font-mono">54</span>
-<span class="text-[10px] text-primary">66%</span>
+<span id="dash-rsvp-confirmed" class="text-lg font-bold text-primary font-mono">0</span>
+<span id="dash-rsvp-confirmed-pct" class="text-[10px] text-primary">0%</span>
 </div>
 <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
 <span class="text-xs text-on-surface-variant block">En attente</span>
-<span class="text-lg font-bold text-secondary-fixed-dim font-mono">21</span>
-<span class="text-[10px] text-on-surface-variant">25%</span>
+<span id="dash-rsvp-pending" class="text-lg font-bold text-secondary-fixed-dim font-mono">0</span>
+<span id="dash-rsvp-pending-pct" class="text-[10px] text-on-surface-variant">0%</span>
 </div>
 <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
 <span class="text-xs text-on-surface-variant block">Déclinés</span>
-<span class="text-lg font-bold text-on-surface-variant font-mono">7</span>
-<span class="text-[10px] text-error">9%</span>
+<span id="dash-rsvp-declined" class="text-lg font-bold text-on-surface-variant font-mono">0</span>
+<span id="dash-rsvp-declined-pct" class="text-[10px] text-error">0%</span>
 </div>
 </div>
 <div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
@@ -334,26 +334,10 @@
 </div>
 </div>
 <span class="px-2 py-1 rounded bg-secondary-container/40 text-[11px] font-mono font-medium text-secondary border border-secondary/30">
-                14 Fichiers
+                <span id="dash-docs-badge">0</span> Fichiers
               </span>
 </div>
-<!-- Recent Documents Preview -->
-<div class="my-5 space-y-2">
-<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low text-xs border border-outline-variant/30">
-<div class="flex items-center gap-2 truncate">
-<span class="material-symbols-outlined text-primary text-base shrink-0">description</span>
-<span class="truncate text-on-surface">Contrat_Lodge_NosyBe_Signé.pdf</span>
-</div>
-<span class="text-[10px] text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/30 shrink-0">Validé</span>
-</div>
-<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low text-xs border border-outline-variant/30">
-<div class="flex items-center gap-2 truncate">
-<span class="material-symbols-outlined text-secondary text-base shrink-0">flight</span>
-<span class="truncate text-on-surface">Formulaire_Douane_Malagasy_Voeux.pdf</span>
-</div>
-<span class="text-[10px] text-secondary px-1.5 py-0.5 rounded bg-secondary-container/30 border border-secondary/30 shrink-0">À signer</span>
-</div>
-</div>
+<div id="dash-docs-preview" class="my-5 text-xs text-on-surface-variant">Aucun document chargé pour le moment.</div>
 <div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
 <span class="text-xs text-on-surface-variant">Dernière mise à jour hier à 16:42</span>
 <a class="text-xs font-semibold text-primary hover:text-on-primary-container inline-flex items-center gap-1 group" href="/espace-client/documents.html">
@@ -377,196 +361,7 @@
 </div>
 <a href="/espace-client/planning.html" class="text-xs text-primary hover:underline font-medium">Tout afficher</a>
 </div>
-<div class="space-y-3">
-<!-- Task Item 1: Important/Urgent -->
-<div class="glass-panel p-4 rounded-xl flex items-start gap-4 border-l-4 border-l-primary hover:border-l-primary-fixed transition-all">
-<div class="w-10 h-10 rounded-lg bg-primary-container/40 flex items-center justify-center text-primary shrink-0 border border-primary/30 mt-0.5">
-<span class="material-symbols-outlined text-xl">flight_takeoff</span>
-</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<h5 class="text-sm font-semibold text-on-surface truncate">Réservation des billets de vol groupe (Paris - Nosy Be)</h5>
-<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-error-container text-on-error-container border border-error/30 whitespace-nowrap">
-                      Urgent • 5 jours restants
-                    </span>
-</div>
-<p class="text-xs text-on-surface-variant mt-1">
-                    Sélectionner la grille tarifaire négociée avec Air Madagascar pour bloquer les 30 sièges invités.
-                  </p>
-<div class="mt-3 flex items-center gap-4 text-xs">
-<button type="button" data-go="/espace-client/commandes.html" data-message="Ouvrez Commandes pour consulter et confirmer les options de votre réservation." class="px-3 py-1.5 rounded bg-primary text-on-primary font-medium hover:bg-primary-fixed-dim transition-colors text-xs flex items-center gap-1.5">
-<span>Valider l'option vol</span>
-<span class="material-symbols-outlined text-xs">arrow_forward</span>
-</button>
-<span class="text-on-surface-variant text-[11px] flex items-center gap-1">
-<span class="material-symbols-outlined text-xs">person</span>
-                      Suivi par votre équipe
-                    </span>
-</div>
-</div>
-</div>
-<!-- Task Item 2: Menu Degustation -->
-<div class="glass-panel p-4 rounded-xl flex items-start gap-4 border-l-4 border-l-secondary hover:border-l-primary transition-all">
-<div class="w-10 h-10 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary shrink-0 border border-secondary/30 mt-0.5">
-<span class="material-symbols-outlined text-xl">restaurant_menu</span>
-</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<h5 class="text-sm font-semibold text-on-surface truncate">Choix du menu &amp; Dégustation Malgache</h5>
-<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-surface-container text-secondary border border-secondary/30 whitespace-nowrap">
-                      En cours • Échéance 15 Juil.
-                    </span>
-</div>
-<p class="text-xs text-on-surface-variant mt-1">
-                    Arômes vanille bourbon, langoustes grillées ou zébu façon romazava royal. Définir les options végétariennes.
-                  </p>
-<div class="mt-3 flex items-center gap-4 text-xs">
-<button type="button" data-go="/espace-client/messages.html" data-message="Contactez votre wedding planner dans Messages pour obtenir les propositions du chef." class="px-3 py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-medium border border-outline-variant transition-colors text-xs">
-                      Consulter les 3 propositions du chef
-                    </button>
-<span class="text-on-surface-variant text-[11px] flex items-center gap-1">
-<span class="material-symbols-outlined text-xs">check_circle</span>
-                      Chef Toky prêt
-                    </span>
-</div>
-</div>
-</div>
-<!-- Task Item 3: Beach Ceremony Setup -->
-<div class="glass-panel p-4 rounded-xl flex items-start gap-4 border-l-4 border-l-outline hover:border-l-primary transition-all">
-<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0 border border-outline-variant mt-0.5">
-<span class="material-symbols-outlined text-xl">deck</span>
-</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center justify-between gap-2">
-<h5 class="text-sm font-semibold text-on-surface truncate">Scénographie de la Cérémonie Laïque (Plage d'Andilana)</h5>
-<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-surface-container text-on-surface-variant border border-outline-variant whitespace-nowrap">
-                      À venir • Échéance 02 Août
-                    </span>
-</div>
-<p class="text-xs text-on-surface-variant mt-1">
-                    Validation du moodboard floral : arche en bois flotté, fleurs endémiques et lanternes de verre flottantes.
-                  </p>
-<div class="mt-3 flex items-center gap-4 text-xs">
-<button type="button" data-go="/espace-client/messages.html" data-message="Le moodboard peut être demandé à votre wedding planner depuis Messages." class="text-xs text-primary hover:underline font-medium flex items-center gap-1">
-                      Voir le moodboard 3D
-                      <span class="material-symbols-outlined text-xs">open_in_new</span>
-</button>
-</div>
-</div>
-</div>
-<!-- Task Item 4: Completed Item with visual check -->
-<div class="glass-panel p-3.5 rounded-xl flex items-center gap-4 opacity-75 border-l-4 border-l-primary-fixed-dim">
-<div class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center text-primary shrink-0 border border-primary/30">
-<span class="material-symbols-outlined text-base">check</span>
-</div>
-<div class="flex-1 min-w-0 flex items-center justify-between">
-<div>
-<h5 class="text-xs font-medium text-on-surface line-through">Dépôt du dossier légal Consulat de France à Tananarive</h5>
-<span class="text-[10px] text-primary">Validé par les autorités le 12 mai 2025</span>
-</div>
-<span class="material-symbols-outlined text-primary text-base">verified</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Column: Résumé du Budget (5 Cols) -->
-<div class="lg:col-span-5 space-y-4">
-<div class="flex items-center justify-between">
-<div>
-<h3 class="text-lg font-bold text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-primary">account_balance_wallet</span>
-                  Budget Prévisionnel
-                </h3>
-<p class="text-xs text-on-surface-variant">Devise active : Euro (€) &amp; Ariary (MGA)</p>
-</div>
-<a class="text-xs text-primary hover:underline font-medium" href="/espace-client/finances.html">Détails</a>
-</div>
-<!-- Budget Container Card -->
-<div class="glass-panel rounded-xl p-5 border border-outline-variant space-y-5">
-<!-- Total amounts display -->
-<div>
-<div class="flex justify-between items-baseline">
-<span class="text-xs text-on-surface-variant">Budget global alloué</span>
-<span class="text-xs font-mono text-on-surface-variant">32 000 € Max</span>
-</div>
-<div class="flex items-baseline gap-2 mt-1">
-<span class="text-3xl font-extrabold text-on-surface font-mono tracking-tight">21 450 €</span>
-<span class="text-xs text-primary font-medium">engagés (67%)</span>
-</div>
-<div class="text-[11px] text-on-surface-variant font-mono mt-0.5">
-                  ≈ 105 105 000 MGA (Taux de change fixé)
-                </div>
-</div>
-<!-- Multi-segment visual budget bar -->
-<div class="space-y-1.5">
-<div class="h-3 w-full bg-surface-container rounded-full overflow-hidden flex p-0.5 border border-outline-variant/60">
-<div class="h-full bg-primary rounded-l-full" style="width: 42%" title="Lieu &amp; Hébergement (42%)"></div>
-<div class="h-full bg-secondary" style="width: 25%" title="Traiteur &amp; Soirée (25%)"></div>
-<div class="h-full bg-tertiary" style="width: 18%" title="Photo, Son &amp; Déco (18%)"></div>
-<div class="h-full bg-surface-container-highest" style="width: 15%" title="Réserve restante (15%)"></div>
-</div>
-<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
-<span>Payé : 15 200 €</span>
-<span>Solde restant : 10 550 €</span>
-</div>
-</div>
-<!-- Category breakdown list -->
-<div class="space-y-3 pt-2 border-t border-outline-variant/40 text-xs">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-<span class="text-on-surface">Lieu &amp; Villas Nosy Be</span>
-</div>
-<div class="text-right">
-<span class="font-mono font-medium text-on-surface">9 000 €</span>
-<span class="text-[10px] text-primary block">Acompte versé (100%)</span>
-</div>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-<span class="text-on-surface">Traiteur &amp; Cocktail plage</span>
-</div>
-<div class="text-right">
-<span class="font-mono font-medium text-on-surface">5 350 €</span>
-<span class="text-[10px] text-secondary-fixed-dim block">Acompte 50% réglé</span>
-</div>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
-<span class="text-on-surface">Photo, Vidéo &amp; Drone Îlot</span>
-</div>
-<div class="text-right">
-<span class="font-mono font-medium text-on-surface">3 850 €</span>
-<span class="text-[10px] text-tertiary block">Signé &amp; Versement prévu</span>
-</div>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim"></span>
-<span class="text-on-surface">Transports 4x4 &amp; Pirogues</span>
-</div>
-<div class="text-right">
-<span class="font-mono font-medium text-on-surface">3 250 €</span>
-<span class="text-[10px] text-on-surface-variant block">En cours de devis</span>
-</div>
-</div>
-</div>
-<!-- Payment Schedule Notice Box -->
-<div class="p-3 rounded-lg bg-surface-container/80 border border-outline-variant/60 flex items-center justify-between">
-<div class="flex items-center gap-2.5">
-<span class="material-symbols-outlined text-primary text-lg">event_upcoming</span>
-<div>
-<span class="text-xs font-semibold text-on-surface block">Prochain versement</span>
-<span class="text-[10px] text-on-surface-variant">Échéance 28 Juin • 3 200 € (Traiteur solde)</span>
-</div>
-</div>
-<button type="button" data-go="/espace-client/finances.html" data-message="Consultez Finances pour vérifier le montant et les modalités avant tout paiement." class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary text-xs font-medium transition-colors">
-                  Payer
-                </button>
-</div>
-</div>
+<div class="glass-panel p-5 rounded-xl text-sm text-on-surface-variant">Les prochaines étapes apparaîtront ici lorsqu’elles seront enregistrées dans votre espace client.</div>
 </div>
 </section>
 <!-- Destination Spotlight Mini-Banner -->
@@ -654,62 +449,47 @@ function showToast(message) {
   async function loadDashboardRealData() {
     const sb = window.clientSupabase || window.mmSupabase;
     if (!sb) return;
-
     try {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
+      const { data: { session }, error: sessionError } = await sb.auth.getSession();
+      if (sessionError || !session) return;
       const user = session.user;
+      const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
 
-      // 1. Profil et titre d'en-tête (check client_profiles then profiles)
-      let fullName = '';
-      const { data: clientProf } = await sb.from('client_profiles').select('full_name, email').eq('id', user.id).single();
-      if (clientProf && clientProf.full_name) {
-        fullName = clientProf.full_name;
-      } else {
-        const meta = user.user_metadata || {};
-        fullName = meta.full_name || meta.name || user.email;
-      }
-
+      const profile = await sb.from('client_profiles').select('full_name').eq('id', user.id).maybeSingle();
+      const fullName = profile.data?.full_name || user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'Client';
       const headerTitle = document.querySelector('header h2');
       if (headerTitle) headerTitle.textContent = `Espace Mariés : ${fullName}`;
-
       const avatarEl = document.querySelector('header .rounded-full.bg-secondary-container');
-      if (avatarEl) {
-        const initials = fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-        avatarEl.textContent = initials || 'EM';
+      if (avatarEl) avatarEl.textContent = fullName.split(/\s+/).map(n=>n[0]).join('').slice(0,2).toUpperCase() || 'EM';
+
+      const projectResult = await sb.from('client_projects').select('id,title,event_date,status').eq('owner_id',user.id).limit(1).maybeSingle();
+      const project = projectResult.data;
+      if (project?.title) { const el=document.getElementById('hero-project-title'); if(el) el.textContent=`Votre projet : ${project.title}`; }
+
+      const orderResult = await sb.from('orders').select('id').eq('user_id',user.id);
+      if (!orderResult.error) setText('dash-orders-count',orderResult.data?.length || 0);
+
+      if (project?.id) {
+        const guestResult = await sb.from('client_guests').select('id,rsvp_status').eq('project_id',project.id);
+        if (!guestResult.error) {
+          const rows=guestResult.data||[], total=rows.length;
+          const norm=v=>String(v||'').toLowerCase();
+          const confirmed=rows.filter(g=>['confirmed','confirmé','confirme','accepted','yes'].includes(norm(g.rsvp_status))).length;
+          const declined=rows.filter(g=>['declined','refused','décliné','decline','no'].includes(norm(g.rsvp_status))).length;
+          const pending=Math.max(0,total-confirmed-declined);
+          setText('dash-guests-count',total); setText('dash-rsvp-total',total);
+          setText('dash-rsvp-confirmed',confirmed); setText('dash-rsvp-pending',pending); setText('dash-rsvp-declined',declined);
+          setText('dash-rsvp-confirmed-pct',total?Math.round(confirmed/total*100)+'%':'0%');
+          setText('dash-rsvp-pending-pct',total?Math.round(pending/total*100)+'%':'0%');
+          setText('dash-rsvp-declined-pct',total?Math.round(declined/total*100)+'%':'0%');
+        }
       }
 
-      // 2. Projet mariage — colonnes confirmées par le schéma Supabase.
-      const { data: project, error: projectError } = await sb
-        .from('client_projects')
-        .select('id, title, event_date, status')
-        .eq('owner_id', user.id)
-        .limit(1)
-        .maybeSingle();
-      if (projectError) throw projectError;
-      const heroTitle = document.getElementById('hero-project-title');
-      if (heroTitle && project && project.title) {
-        heroTitle.textContent = `Votre projet : ${project.title}`;
+      const docsResult = await sb.from('documents').select('id').or(`client_profile_id.eq.${user.id},user_id.eq.${user.id}`);
+      if (!docsResult.error) {
+        const count=docsResult.data?.length||0;
+        setText('dash-docs-count',count); setText('dash-docs-badge',count);
       }
-
-      // 3. Compteurs réels (orders, guests, docs)
-      const { data: orders, error: ordersError } = await sb.from('orders').select('id').eq('user_id', user.id);
-      if (ordersError) throw ordersError;
-      const { data: guests, error: guestsError } = project?.id
-        ? await sb.from('client_guests').select('id').eq('project_id', project.id)
-        : { data: [], error: null };
-      if (guestsError) throw guestsError;
-      const { data: docs, error: docsError } = await sb.from('documents').select('id').or(`client_profile_id.eq.${user.id},user_id.eq.${user.id}`);
-      if (docsError) throw docsError;
-
-      const ordersCountEl = document.getElementById('dash-orders-count');
-      const guestsCountEl = document.getElementById('dash-guests-count');
-      const docsCountEl = document.getElementById('dash-docs-count');
-
-      if (ordersCountEl) ordersCountEl.textContent = orders ? String(orders.length) : '0';
-      if (guestsCountEl) guestsCountEl.textContent = guests ? String(guests.length) : '0';
-      if (docsCountEl) docsCountEl.textContent = docs ? String(docs.length) : '0';
-
     } catch (err) {
       console.error('Erreur chargement tableau de bord:', err);
     }

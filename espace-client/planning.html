@@ -71,7 +71,7 @@
 <main class="workspace">
 
 <header class="page-head"><div><p class="eyebrow">ORGANISATION</p><h1>Planning du mariage</h1><p class="muted">Visualisez les étapes et les rendez-vous de votre célébration.</p></div><button class="btn btn-primary" data-toast="La demande de rendez-vous sera disponible après connexion au système de réservation."><span class="material-symbols-outlined">add</span> Demander un rendez-vous</button></header>
-<section class="panel pad"><div class="section-head"><div><h2>Votre parcours de préparation</h2><p class="muted">Octobre – décembre 2026</p></div><span class="status-pill">65% terminé</span></div><div class="progress large"><i style="width:65%"></i></div><div class="phase-labels"><span class="done">Concept</span><span class="done">Prestataires</span><span class="current">Logistique</span><span>Jour J</span></div></section>
+<section class="panel pad"><div class="section-head"><div><h2>Votre parcours de préparation</h2><p class="muted">Octobre – décembre 2026</p></div><span class="status-pill" id="planning-progress-label">Progression à renseigner</span></div><div class="progress large"><i id="planning-progress-bar" style="width:0%"></i></div><div class="phase-labels"><span>Concept</span><span>Prestataires</span><span>Logistique</span><span>Jour J</span></div></section>
 <section class="panel pad mt"><div class="section-head"><div><h2>Prochaines échéances</h2><p class="muted">Dates et actions importantes</p></div><div class="filter-pills"><button class="selected">Tous</button><button data-toast="Filtre « À faire » sélectionné.">À faire</button><button data-toast="Filtre « Terminés » sélectionné.">Terminés</button></div></div>
 <div id="planning-schedule-rows">
   <!-- Dynamically populated from Supabase orders / tasks -->
@@ -146,11 +146,13 @@ async function loadRealPlanningData() {
 
     const monthShorts = ['JAN.', 'FÉV.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
 
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     container.innerHTML = planningOrders.map(ord => {
       const d = new Date(ord.booking_date);
       const day = String(d.getDate()).padStart(2, '0');
       const month = monthShorts[d.getMonth()] || '';
-      const title = (ord.order_items && ord.order_items[0]) ? ord.order_items[0].product_name : 'Réservation';
+      const title = escapeHtml((ord.order_items && ord.order_items[0]) ? ord.order_items[0].product_name : 'Réservation');
+      const orderNumber = escapeHtml(ord.order_number || '');
       const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid' || String(ord.status || '').toLowerCase() === 'confirmed' || ord.payment_status === 'project';
 
       return `
@@ -158,7 +160,7 @@ async function loadRealPlanningData() {
           <div class="date-box"><b>${day}</b><small>${month}</small></div>
           <div class="schedule-content">
             <b>${title}</b>
-            <p class="muted">Réf: ${ord.order_number}</p>
+            <p class="muted">Réf: ${orderNumber}</p>
           </div>
           <span class="tag ${isPaid ? 'success' : 'warning'}">${isPaid ? 'Confirmé' : 'En attente'}</span>
         </div>
