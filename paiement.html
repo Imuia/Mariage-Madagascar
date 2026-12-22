@@ -483,29 +483,18 @@
 
   function isMoraMora(item) {
     const expectedSlug = 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar';
-    const candidates = [
-      item?.slug, item?.product_slug, item?.product?.slug,
-      item?.url, item?.product_url,
-      item?.name, item?.product_name, item?.title, item?.product_title,
-      item?.label, item?.product?.name, item?.product?.title
-    ].filter(Boolean).map(value => String(value).toLowerCase());
+    const slug = String(item?.slug || item?.product_slug || item?.product?.slug || '').toLowerCase();
+    if (slug === expectedSlug) return true;
 
-    const normalizeSlug = value => value
-      .split('?')[0]
-      .replace(/\.html$/, '')
-      .replace(/^https?:\/\/[^/]+/, '')
-      .replace(/^\/+|\/+$/g, '');
-
-    if (candidates.some(value => normalizeSlug(value) === expectedSlug)) return true;
-
-    const normalizedNames = candidates.map(value => value
+    const name = String(item?.name || item?.product_name || item?.title || item?.product?.name || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
       .replace(/[–—-]/g, ' ')
       .replace(/[^a-z0-9]+/g, ' ')
-      .trim());
+      .trim();
 
-    return normalizedNames.some(name => name.includes('mora mora') && name.includes('sainte marie'));
+    return name.includes('mora mora') && name.includes('sainte marie');
   }
 
   function itemBookingMode(item) {
