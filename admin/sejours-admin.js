@@ -138,10 +138,66 @@
       const cells = [getName(row), getProduct(row), getDestination(row), dateLabel, money(getAmount(row))];
       cells.forEach((value, i) => { const td = document.createElement('td'); if (i === 0) { const strong = document.createElement('strong'); strong.textContent = value; td.append(strong); } else td.textContent = value; tr.append(td); });
       const st = document.createElement('td'), badge = document.createElement('span'); badge.className = `mm-badge ${color}`.trim(); badge.textContent = status; st.append(badge); tr.append(st);
-      const action = document.createElement('td'), btn = document.createElement('button'); btn.className = 'mm-btn secondary'; btn.textContent = 'Détails'; btn.addEventListener('click', () => details(row)); action.append(btn); tr.append(action);
+      const action = document.createElement('td');
+      action.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+      const btn = document.createElement('button');
+      btn.className = 'mm-btn secondary';
+      btn.textContent = 'Détails';
+      btn.type = 'button';
+      btn.addEventListener('click', () => details(row));
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'mm-btn';
+      deleteBtn.textContent = 'Supprimer';
+      deleteBtn.type = 'button';
+      deleteBtn.style.cssText = 'background:#7f1d1d;border-color:#991b1b;color:#fff';
+      deleteBtn.addEventListener('click', () => deleteOrder(row, deleteBtn));
+      action.append(btn, deleteBtn);
+      tr.append(action);
       tbody.append(tr);
     });
   }
+
+  async function deleteOrder(row, button) {
+    if (!row || row.id === undefined || row.id === null || row.id === '') {
+      window.alert('Impossible de supprimer : identifiant de commande manquant.');
+      return;
+    }
+    const label = getProduct(row);
+    const confirmed = window.confirm(
+      `Confirmer la suppression définitive de cette commande ?\n\nClient : ${getName(row)}\nSéjour : ${label}\nMontant : ${money(getAmount(row))}\n\nLa commande sera supprimée de la table orders. Cette action peut également supprimer ses lignes associées selon les règles Supabase.`
+    );
+    if (!confirmed) return;
+
+    const client = getClient();
+    if (!client) {
+      window.alert('Connexion Supabase indisponible. La commande n’a pas été supprimée.');
+      return;
+    }
+
+    const previousText = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Suppression…';
+    try {
+      const { data, error } = await client
+        .from('orders')
+        .delete()
+        .eq('id', row.id)
+        .select('id');
+      if (error) throw error;
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error('Aucune commande supprimée. Vérifiez les droits Supabase (RLS) ou si la commande existe encore.');
+      }
+      await load();
+      const notice = $('#stays-data-notice');
+      if (notice) notice.textContent = 'Commande supprimée de Supabase. Les pages qui lisent orders ne l’afficheront plus après actualisation.';
+    } catch (err) {
+      console.error('[Séjours admin] Suppression impossible', err);
+      window.alert(`Suppression impossible : ${err.message || 'erreur Supabase'}. Aucune confirmation de suppression n’a été reçue.`);
+      button.disabled = false;
+      button.textContent = previousText;
+    }
+  }
+
   async function load() {
     const refresh = $('#stays-refresh');
     if (refresh) { refresh.disabled = true; refresh.textContent = 'Chargement…'; }
