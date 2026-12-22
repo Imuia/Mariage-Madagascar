@@ -2,6 +2,46 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/en/contact-mariage-madagascar-nosy-be",
+      "destination": "/contact-mariage-madagascar-nosy-be.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog-wedding-planner-nosy-be",
+      "destination": "/blog-wedding-planner-nosy-be.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/-travel-planner",
+      "destination": "/travel-planner.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/organisateur-de-mariage-antananarivo",
+      "destination": "/organisateur-de-mariage-antananarivo.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/terms-and-conditions",
+      "destination": "/terms-and-conditions.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/mariage-tulear",
+      "destination": "/mariage-tulear.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/nos-lieux-mariage-madagascar",
+      "destination": "/nos-lieux-mariage-madagascar.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/wedding-planner-mariage-madagascar",
+      "destination": "/wedding-planner.html",
+      "permanent": true
+    },
+    {
       "source": "/mariage-nosy-saba",
       "destination": "/organiser-mariage-nosy-saba.html",
       "permanent": true
