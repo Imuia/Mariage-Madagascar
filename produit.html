@@ -358,7 +358,6 @@ body.villa-product #mainImageButton{height:100%}
   // indices du titre, des descriptions et des variations.
   let IS_DURATION_PRODUCT = false;
   let BOOKING_MODE = 'event';
-  let IS_CIRCUIT_PRODUCT = false;
 
   // Images LOCALES du séjour : on ne touche pas aux autres produits.
   // Les noms correspondent exactement aux fichiers présents dans
@@ -1063,7 +1062,7 @@ body.villa-product #mainImageButton{height:100%}
     if (BOOKING_MODE === 'date_only') {
       hint.textContent = bookingDate
         ? `Date sélectionnée : ${new Date(bookingDate + 'T00:00:00').toLocaleDateString('fr-FR')}.`
-        : 'Sélectionnez la date de votre circuit.';
+        : (IS_MORA_MORA_PRODUCT ? 'Sélectionnez la date de votre mariage.' : 'Sélectionnez la date de votre circuit.');
       hint.className = 'text-xs text-[#8fa3b3]';
       return;
     }
@@ -1198,11 +1197,11 @@ body.villa-product #mainImageButton{height:100%}
       els.bookingDateWrap.innerHTML = `
         <div class="w-full space-y-3">
           <label class="block text-sm font-semibold mb-2 cursor-pointer" for="booking-date">
-            Date du circuit <span class="text-[#7dd3fc]">*</span>
+            ${IS_MORA_MORA_PRODUCT ? 'Date du mariage' : 'Date du circuit'} <span class="text-[#7dd3fc]">*</span>
           </label>
           <input id="booking-date" type="date" min="${minDate}" value="${esc(bookingDate)}" required
             class="w-full border border-white/10 rounded-xl px-4 py-3 text-sm bg-[#0f1524]/80 text-[#c8d6e3] focus:outline-none focus:ring-2 focus:ring-[#7dd3fc]/40"
-            aria-label="Choisir la date du circuit">
+            aria-label="${IS_MORA_MORA_PRODUCT ? 'Choisir la date du mariage' : 'Choisir la date du circuit'}">
           <div id="bookingDurationHint" class="text-xs text-[#8fa3b3]" aria-live="polite"></div>
         </div>`;
       const dateInput = els.bookingDateWrap.querySelector('#booking-date');
@@ -1847,15 +1846,9 @@ body.villa-product #mainImageButton{height:100%}
     }
 
     BOOKING_MODE = resolveBookingMode();
-    // Appliquer la réservation sans heures uniquement aux produits rangés
-    // dans la catégorie « circuit(s) » ; ne pas se baser sur le texte descriptif.
-    const circuitCategories = Array.isArray(product?.categories)
-      ? product.categories.join(' ')
-      : String(product?.categories || '');
-    const normalizedCircuitCategories = circuitCategories.toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    IS_CIRCUIT_PRODUCT = /\bcircuits?\b/.test(normalizedCircuitCategories);
-    if (IS_CIRCUIT_PRODUCT) BOOKING_MODE = 'date_only';
+    // La demande concerne uniquement la fiche Mora Mora : date sans horaires.
+    // Les autres produits, y compris les circuits, conservent leur mode habituel.
+    if (IS_MORA_MORA_PRODUCT) BOOKING_MODE = 'date_only';
     // On utilise les dates/heures strictement compatibles avec le mode détecté.
     if (BOOKING_MODE === 'event') {
       bookingEndDate = '';
