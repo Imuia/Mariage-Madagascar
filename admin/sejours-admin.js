@@ -158,43 +158,54 @@
   }
 
   async function deleteOrder(row, button) {
-    if (!row || row.id === undefined || row.id === null || row.id === '') {
+    if (!row.id) {
       window.alert('Impossible de supprimer : identifiant de commande manquant.');
       return;
     }
     const label = getProduct(row);
     const confirmed = window.confirm(
-      `Confirmer la suppression définitive de cette commande ?\n\nClient : ${getName(row)}\nSéjour : ${label}\nMontant : ${money(getAmount(row))}\n\nLa commande sera supprimée de la table orders. Cette action peut également supprimer ses lignes associées selon les règles Supabase.`
+      `Confirmer la suppression définitive de cette commande ?\n\nClient : ${getName(row)}\nSéjour : ${label}\nMontant : ${money(getAmount(row))}\n\nLa commande sera retirée de la base centrale et ne sera plus affichée dans les pages qui utilisent cette commande.`
     );
     if (!confirmed) return;
 
     const client = getClient();
-    if (!client) {
-      window.alert('Connexion Supabase indisponible. La commande n’a pas été supprimée.');
+    if (!client?.auth?.getSession) {
+      window.alert('Session administrateur indisponible. Reconnectez-vous puis réessayez.');
       return;
     }
 
-    const previousText = button.textContent;
+    const originalText = button.textContent;
     button.disabled = true;
     button.textContent = 'Suppression…';
     try {
-      const { data, error } = await client
-        .from('orders')
-        .delete()
-        .eq('id', row.id)
-        .select('id');
-      if (error) throw error;
-      if (!Array.isArray(data) || data.length === 0) {
-        throw new Error('Aucune commande supprimée. Vérifiez les droits Supabase (RLS) ou si la commande existe encore.');
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+      if (sessionError || !accessToken) {
+        throw new Error('Session administrateur expirée. Reconnectez-vous puis réessayez.');
       }
+
+      const response = await fetch('/api/admin-delete-order', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ orderId: row.id })
+      });
+      let payload = {};
+      try { payload = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(payload.error || `Erreur serveur (${response.status}).`);
+      if (!payload.deleted) throw new Error('Le serveur n’a pas confirmé la suppression.');
+
       await load();
-      const notice = $('#stays-data-notice');
-      if (notice) notice.textContent = 'Commande supprimée de Supabase. Les pages qui lisent orders ne l’afficheront plus après actualisation.';
-    } catch (err) {
-      console.error('[Séjours admin] Suppression impossible', err);
-      window.alert(`Suppression impossible : ${err.message || 'erreur Supabase'}. Aucune confirmation de suppression n’a été reçue.`);
+      window.alert('Commande supprimée. La liste est synchronisée avec Supabase.');
+    } catch (error) {
+      console.error('[Séjours admin] Suppression impossible', error);
+      window.alert(`Suppression impossible : ${error.message || 'erreur inconnue'}`);
       button.disabled = false;
-      button.textContent = previousText;
+      button.textContent = originalText;
     }
   }
 
