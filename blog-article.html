@@ -153,6 +153,19 @@ body{background:#0a0e1a;color:#e0e8f0;font-family:Inter,sans-serif}
     return response.json();
   }
 
+  function normalizeBlogImageUrl(url) {
+    if (!url) return url;
+    try {
+      const parsed = new URL(url, location.origin);
+      if (parsed.hostname.toLowerCase() === 'mariage-madagascar.vercel.app') {
+        parsed.protocol = 'https:';
+        parsed.hostname = 'www.mariage-madagascar.com';
+        return parsed.href;
+      }
+    } catch (e) {}
+    return url;
+  }
+
   function localImageCandidates(slug, index) {
     const safe = encodeURIComponent(canonicalSlug(slug));
     const n = String(index).padStart(2, '0');
@@ -206,9 +219,13 @@ body{background:#0a0e1a;color:#e0e8f0;font-family:Inter,sans-serif}
       const row = validGallery[index];
       const fallback = localImageCandidates(getSlug(), index + 1)[0];
 
+      const currentSrc = normalizeBlogImageUrl(img.getAttribute('src') || '');
+
       if (row && row.image_url) {
-        img.setAttribute('src', row.image_url);
-      } else if (/mediumaquamarine-wombat-472759\.hostingersite\.com|mariage-madagascar\.com\/wp-content\/uploads/i.test(img.getAttribute('src') || '')) {
+        img.setAttribute('src', normalizeBlogImageUrl(row.image_url));
+      } else if (currentSrc !== (img.getAttribute('src') || '')) {
+        img.setAttribute('src', currentSrc);
+      } else if (/mediumaquamarine-wombat-472759\.hostingersite\.com|mariage-madagascar\.com\/wp-content\/uploads/i.test(currentSrc)) {
         img.setAttribute('src', fallback);
       }
 
@@ -257,10 +274,11 @@ body{background:#0a0e1a;color:#e0e8f0;font-family:Inter,sans-serif}
       gallery.find(function (x) { return x && x.is_featured && x.image_url; }) ||
       gallery.find(function (x) { return x && x.image_url; });
 
-    const featured =
+    const featured = normalizeBlogImageUrl(
       post.featured_image_url ||
       (featuredRow && featuredRow.image_url) ||
-      '';
+      ''
+    );
 
     const rawContent = replaceContentImages(post.content || '', gallery);
     const content = rewriteSameSiteArticleLinks(rawContent);
