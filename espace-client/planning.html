@@ -70,9 +70,9 @@
 
 <main class="workspace">
 
-<header class="page-head"><div><p class="eyebrow">ORGANISATION</p><h1>Planning du mariage</h1><p class="muted">Visualisez les étapes et les rendez-vous de votre célébration.</p></div><button class="btn btn-primary" data-toast="La demande de rendez-vous sera disponible après connexion au système de réservation."><span class="material-symbols-outlined">add</span> Demander un rendez-vous</button></header>
+<header class="page-head"><div><p class="eyebrow">ORGANISATION</p><h1>Planning du mariage</h1><p class="muted">Visualisez les étapes et les rendez-vous de votre célébration.</p></div><a class="btn btn-primary" href="https://www.mariage-madagascar.com/contact-mariage-madagascar-nosy-be.html"><span class="material-symbols-outlined">add</span> Demander un rendez-vous</a></header>
 <section class="panel pad"><div class="section-head"><div><h2>Votre parcours de préparation</h2><p class="muted">Octobre – décembre 2026</p></div><span class="status-pill" id="planning-progress-label">Progression à renseigner</span></div><div class="progress large"><i id="planning-progress-bar" style="width:0%"></i></div><div class="phase-labels"><span>Concept</span><span>Prestataires</span><span>Logistique</span><span>Jour J</span></div></section>
-<section class="panel pad mt"><div class="section-head"><div><h2>Prochaines échéances</h2><p class="muted">Dates et actions importantes</p></div><div class="filter-pills"><button class="selected">Tous</button><button data-toast="Filtre « À faire » sélectionné.">À faire</button><button data-toast="Filtre « Terminés » sélectionné.">Terminés</button></div></div>
+<section class="panel pad mt"><div class="section-head"><div><h2>Prochaines échéances</h2><p class="muted">Dates et actions importantes</p></div><div class="filter-pills" id="planningFilters"><button type="button" class="selected" data-planning-filter="all">Tous</button><button type="button" data-planning-filter="todo">À faire</button><button type="button" data-planning-filter="done">Terminés</button></div></div>
 <div id="planning-schedule-rows">
   <!-- Dynamically populated from Supabase orders / tasks -->
 </div>
@@ -89,6 +89,7 @@ function showToast(message) {
   window.__toastTimer = setTimeout(() => el.remove(), 4200);
 }
 document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); showToast(el.dataset.toast); }));
+const escapeHtml = value => String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
 
 async function loadRealPlanningData() {
   const sb = window.clientSupabase || window.mmSupabase;
@@ -156,7 +157,7 @@ async function loadRealPlanningData() {
       const isPaid = String(ord.payment_status || '').toLowerCase() === 'paid' || String(ord.status || '').toLowerCase() === 'confirmed' || ord.payment_status === 'project';
 
       return `
-        <div class="schedule-row">
+        <div class="schedule-row" data-planning-status="${isPaid ? 'done' : 'todo'}">
           <div class="date-box"><b>${day}</b><small>${month}</small></div>
           <div class="schedule-content">
             <b>${title}</b>
@@ -203,5 +204,24 @@ document.querySelectorAll('.conversation').forEach(btn => btn.addEventListener('
  document.querySelectorAll('.conversation').forEach(c => c.classList.remove('active')); btn.classList.add('active');
  showToast('Cette conversation de démonstration sera reliée à la messagerie réelle dans une prochaine étape.');
 }));
+
+// Filtres des échéances réellement affichées
+const planningFilterButtons = document.querySelectorAll('[data-planning-filter]');
+planningFilterButtons.forEach(button => button.addEventListener('click', () => {
+  planningFilterButtons.forEach(item => item.classList.toggle('selected', item === button));
+  const filter = button.dataset.planningFilter;
+  document.querySelectorAll('#planning-schedule-rows .schedule-row').forEach(row => {
+    row.hidden = filter !== 'all' && row.dataset.planningStatus !== filter;
+  });
+  const empty = document.getElementById('planning-filter-empty');
+  const visible = [...document.querySelectorAll('#planning-schedule-rows .schedule-row')].some(row => !row.hidden);
+  if (empty) empty.remove();
+  if (!visible && filter !== 'all') {
+    const note = document.createElement('p'); note.id = 'planning-filter-empty'; note.className = 'muted';
+    note.style.padding = '18px 0'; note.textContent = 'Aucune échéance dans cette catégorie.';
+    document.getElementById('planning-schedule-rows')?.appendChild(note);
+  }
+}));
+
 </script>
 </body></html>
