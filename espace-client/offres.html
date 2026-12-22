@@ -134,29 +134,18 @@
 <body>
 
 <div id="client-sidebar-root"></div>
-</div>
 
 <main class="workspace">
 
-<header class="page-head"><div><p class="eyebrow">EXPÉRIENCES SUR-MESURE</p><h1>Prestations & propositions</h1><p class="muted">Consultez les services proposés pour votre célébration et demandez des précisions à votre équipe.</p></div><a class="btn btn-primary" href="/espace-client/messages.html"><span class="material-symbols-outlined">chat</span> Poser une question</a></header>
+<header class="page-head"><div><p class="eyebrow">EXPÉRIENCES SUR-MESURE</p><h1>Prestations & propositions</h1><p class="muted">Consultez les services proposés pour votre célébration et demandez des précisions à votre équipe.</p></div><a class="btn btn-primary" href="https://www.mariage-madagascar.com/contact-mariage-madagascar-nosy-be.html"><span class="material-symbols-outlined">chat</span> Poser une question</a></header>
 <section class="offer-grid">
-<article class="panel offer-card"><div class="offer-cover cover-lagon"><span class="tag">Signature</span></div><div class="offer-body"><div class="section-head"><h2>L'Éclat du Lagon</h2><span class="price">Dès 4 500 €</span></div><p class="muted">Une cérémonie les pieds dans l'eau, sur un banc de sable privé, au cœur des eaux turquoise de Nosy Be.</p><ul class="check-list"><li>Privatisation du banc de sable</li><li>Arche florale sur mesure</li><li>Dîner romantique aux chandelles</li></ul><button class="btn btn-secondary full" data-toast="Votre demande a été préparée. Envoyez un message à votre wedding planner pour confirmer le tarif et les disponibilités.">Demander les détails</button></div></article>
-<article class="panel offer-card"><div class="offer-cover cover-baobab"><span class="tag">Aventure</span></div><div class="offer-body"><div class="section-head"><h2>Aventure Royale</h2><span class="price">Dès 6 200 €</span></div><p class="muted">Une célébration spectaculaire au cœur de l'Allée des Baobabs ou des paysages des Tsingy.</p><ul class="check-list"><li>Repérage du lieu</li><li>Coordination locale</li><li>Logistique personnalisée</li></ul><button class="btn btn-secondary full" data-toast="Votre demande a été préparée. Contactez votre équipe pour une proposition personnalisée.">Demander les détails</button></div></article>
-<article class="panel offer-card"><div class="offer-cover cover-island"><span class="tag">Sur mesure</span></div><div class="offer-body"><div class="section-head"><h2>Intimité Insulaire</h2><span class="price">Sur demande</span></div><p class="muted">Une île paradisiaque et une organisation confidentielle pour une célébration intimiste.</p><ul class="check-list"><li>Recherche de lieu exclusif</li><li>Hébergement et transferts</li><li>Coordination dédiée</li></ul><button class="btn btn-secondary full" data-toast="Votre demande a été préparée. Envoyez un message à votre wedding planner.">Demander les détails</button></div></article>
+<article class="panel offer-card"><div class="offer-cover cover-lagon"><span class="tag">Signature</span></div><div class="offer-body"><div class="section-head"><h2>L'Éclat du Lagon</h2><span class="price">Dès 4 500 €</span></div><p class="muted">Une cérémonie les pieds dans l'eau, sur un banc de sable privé, au cœur des eaux turquoise de Nosy Be.</p><ul class="check-list"><li>Privatisation du banc de sable</li><li>Arche florale sur mesure</li><li>Dîner romantique aux chandelles</li></ul><a class="btn btn-secondary full" href="https://www.mariage-madagascar.com/contact-mariage-madagascar-nosy-be.html">Demander les détails</a></div></article>
+<article class="panel offer-card"><div class="offer-cover cover-baobab"><span class="tag">Aventure</span></div><div class="offer-body"><div class="section-head"><h2>Aventure Royale</h2><span class="price">Dès 6 200 €</span></div><p class="muted">Une célébration spectaculaire au cœur de l'Allée des Baobabs ou des paysages des Tsingy.</p><ul class="check-list"><li>Repérage du lieu</li><li>Coordination locale</li><li>Logistique personnalisée</li></ul><a class="btn btn-secondary full" href="https://www.mariage-madagascar.com/contact-mariage-madagascar-nosy-be.html">Demander les détails</a></div></article>
+<article class="panel offer-card"><div class="offer-cover cover-island"><span class="tag">Sur mesure</span></div><div class="offer-body"><div class="section-head"><h2>Intimité Insulaire</h2><span class="price">Sur demande</span></div><p class="muted">Une île paradisiaque et une organisation confidentielle pour une célébration intimiste.</p><ul class="check-list"><li>Recherche de lieu exclusif</li><li>Hébergement et transferts</li><li>Coordination dédiée</li></ul><a class="btn btn-secondary full" href="https://www.mariage-madagascar.com/contact-mariage-madagascar-nosy-be.html">Demander les détails</a></div></article>
 </section>
 
 <div class="footer-note">© 2026 Mariage Madagascar · Espace client privé · Vos préparatifs en un seul endroit</div>
 </main>
 
-<script>
-function showToast(message) {
-  let el = document.querySelector('.toast');
-  if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role','status'); document.body.appendChild(el); }
-  el.textContent = message;
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.remove(), 4200);
-}
-document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); showToast(el.dataset.toast); }));
-</script>
 </body>
 </html>
