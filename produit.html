@@ -651,7 +651,7 @@ body.villa-product #mainImageButton{height:100%}
     const tierGuests = Number(tier.guests);
     const guests = Number(selectedMoraGuests);
     const tierTotal = Number(variation.regular_price);
-    if (!Number.isFinite(tierTotal) || !tierGuests || !Number.isInteger(guests) || guests < 1) return null;
+    if (!Number.isFinite(tierTotal) || !tierGuests || !Number.isInteger(guests) || guests < 10) return null;
     return Math.round((tierTotal / tierGuests) * guests);
   }
 
@@ -680,7 +680,7 @@ body.villa-product #mainImageButton{height:100%}
       return;
     }
 
-    if (!Number.isInteger(Number(selectedMoraGuests)) || Number(selectedMoraGuests) < 1) selectedMoraGuests = guestsList[0];
+    if (!Number.isInteger(Number(selectedMoraGuests)) || Number(selectedMoraGuests) < 10) selectedMoraGuests = guestsList[0];
     const hasNoBungalow = parsed.some(item => item.bungalow === 'sans');
     const hasBungalow = parsed.some(item => item.bungalow === 'avec');
     if (selectedMoraBungalow === 'avec' && !hasBungalow) selectedMoraBungalow = 'sans';
@@ -694,7 +694,7 @@ body.villa-product #mainImageButton{height:100%}
     els.paxButtons.innerHTML = `
       <div>
         <label class="block text-sm font-medium mb-2" for="mora-guests">Nombre d’invités</label>
-        <input id="mora-guests" type="number" min="1" step="1" value="${esc(selectedMoraGuests)}" inputmode="numeric" required
+        <input id="mora-guests" type="number" min="10" step="1" value="${esc(selectedMoraGuests)}" inputmode="numeric" required
           class="w-full border border-white/10 rounded-xl px-3 py-3 text-sm font-medium bg-[#0f1524]/80 text-[#dbe7f0] focus:outline-none focus:ring-2 focus:ring-[#7dd3fc]/40" />
       </div>
       <div>
@@ -707,7 +707,7 @@ body.villa-product #mainImageButton{height:100%}
 
     document.getElementById('mora-guests')?.addEventListener('input', event => {
       const value = Number(event.target.value);
-      selectedMoraGuests = Number.isInteger(value) && value > 0 ? String(value) : '';
+      selectedMoraGuests = Number.isInteger(value) && value >= 10 ? String(value) : '';
       updateMoraPrice();
     });
     document.getElementById('mora-bungalow')?.addEventListener('change', event => {
@@ -1656,8 +1656,8 @@ body.villa-product #mainImageButton{height:100%}
     if (IS_MORA_MORA_PRODUCT) {
       const guestInput = document.getElementById('mora-guests');
       const guestCount = Number(guestInput?.value);
-      if (!Number.isInteger(guestCount) || guestCount < 1) {
-        alert("Merci d'indiquer un nombre d'invités supérieur ou égal à 1.");
+      if (!Number.isInteger(guestCount) || guestCount < 10) {
+        alert("Pour cette formule, le minimum est de 10 invités.");
         guestInput?.focus();
         return;
       }
