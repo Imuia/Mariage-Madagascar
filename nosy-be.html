@@ -339,14 +339,14 @@
 </div>
 </div>
 </section>
-<!-- PACKAGES & STAYS GRID — 3 VRAIS PRODUITS SUPABASE -->
+<!-- PACKAGES & STAYS GRID — TOUS LES PRODUITS PUBLIÉS DE NOSY BE -->
 <section class="mb-24" id="sejours">
   <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
     <div>
       <span class="text-xs uppercase tracking-widest text-primary font-semibold">Formules haute couture</span>
       <h2 class="text-3xl lg:text-4xl font-black text-white mt-1 tracking-tight">Séjours Romantiques &amp; Célébrations Nuptiales</h2>
       <p class="text-on-surface-variant mt-2 max-w-xl text-sm">
-        Des expériences réelles de notre catalogue Mariage Madagascar, personnalisables selon vos envies.
+        Découvrez toutes les prestations et expériences disponibles dans notre catalogue pour Nosy Be et ses îles voisines.
       </p>
     </div>
     <div class="flex items-center gap-3">
@@ -357,11 +357,10 @@
     </div>
   </div>
 
-  <div id="nosyBeProductsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-    <!-- Les 3 cartes sont alimentées avec les vrais produits ci-dessous. -->
-    <div class="glass-card rounded-2xl p-7 min-h-[556px] animate-pulse"></div>
-    <div class="glass-card rounded-2xl p-7 min-h-[556px] animate-pulse"></div>
-    <div class="glass-card rounded-2xl p-7 min-h-[556px] animate-pulse"></div>
+  <div id="nosyBeProductsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 items-stretch" aria-live="polite">
+    <div class="glass-card rounded-2xl p-7 min-h-[320px] animate-pulse"></div>
+    <div class="glass-card rounded-2xl p-7 min-h-[320px] animate-pulse"></div>
+    <div class="glass-card rounded-2xl p-7 min-h-[320px] animate-pulse"></div>
   </div>
 </section>
 
@@ -426,55 +425,21 @@
 <script src="/assets/js/supabase-config.js"></script>
 <script>
 (function () {
-  const PRODUCT_CONFIG = [
-    {
-      slug: "mariage-scenique-a-nosy-komba-union-sur-lile-ambariobe",
-      label: "CÉLÉBRATION NUPTIALE",
-      title: "Mariage scénique à Nosy Komba - Union sur l'île Ambariobe",
-      description: "Célébrez votre mariage symbolique en famille à Nosy Be / Nosy Komba, avec une organisation pensée sur mesure.",
-      bullets: [
-        "Cérémonie symbolique sur l'île Ambariobe",
-        "Retour en pirogue au coucher du soleil",
-        "Dîner romantique sur le ponton privé",
-        "Photographe professionnel & drone"
-      ],
-      unit: " / expérience",
-      cta: "DEMANDER UN DEVIS NUPTIAL",
-      featured: true
-    },
-    {
-      slug: "sejour-romantique-a-nosy-komba-10-jours-de-reve",
-      label: "SÉJOUR ROMANTIQUE",
-      title: "Séjour Romantique à Nosy Komba - 10 Jours de Rêve",
-      description: "Un séjour romantique d'exception de 10 jours à Nosy Komba avec options personnalisées.",
-      bullets: [
-        "Hébergement de charme à Nosy Komba",
-        "Excursion en bateau pirogue (3 îlots)",
-        "Expérience romantique sur mesure",
-        "Options traiteur et bateau avec moteur"
-      ],
-      unit: " / séjour",
-      cta: "PERSONNALISER CE SÉJOUR",
-      featured: false
-    },
-    {
-      slug: "diner-romantique-anniversaire-de-mariage-sur-un-ponton-prive-a-nosy-komba",
-      label: "EXPÉRIENCE ROMANTIQUE",
-      title: "Dîner Romantique sur un Ponton Privé à Nosy Komba",
-      description: "Un dîner romantique exclusif et féerique au coucher du soleil sur un ponton privé à Nosy Komba.",
-      bullets: [
-        "Privatisation exclusive du ponton",
-        "Dîner gastronomique romantique pour 2",
-        "Décoration florale & ambiance lumineuse",
-        "Service personnalisé toute la soirée"
-      ],
-      unit: " / expérience",
-      cta: "VOIR L'EXPÉRIENCE",
-      featured: false
-    }
-  ];
-
   const grid = document.getElementById("nosyBeProductsGrid");
+  if (!grid) return;
+
+  const PAGE_SIZE = 500;
+  const LOCATION_TERMS = [
+    /nosy[\s_-]*be/i,
+    /nosy[\s_-]*komba/i,
+    /nosy[\s_-]*iranja/i,
+    /nosy[\s_-]*sakatia/i,
+    /nosy[\s_-]*tsarabanjina/i,
+    /ambariobe/i,
+    /andilana/i,
+    /ambatoloaka/i,
+    /hell[\s_-]*ville/i
+  ];
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, function (c) {
@@ -482,90 +447,128 @@
     });
   }
 
-  function formatPrice(value) {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return "Sur demande";
-    return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n) + " €";
+  function getRawValue(raw, keys) {
+    if (!raw || typeof raw !== "object") return null;
+    for (const key of keys) {
+      if (raw[key] !== undefined && raw[key] !== null && raw[key] !== "") return raw[key];
+    }
+    return null;
   }
 
-  async function api(table, params) {
+  function getProductText(product) {
+    const raw = product.raw_export && typeof product.raw_export === "object"
+      ? JSON.stringify(product.raw_export)
+      : String(product.raw_export ?? "");
+    return [
+      product.slug,
+      product.name,
+      product.short_description,
+      product.description_html,
+      Array.isArray(product.categories) ? product.categories.join(" ") : product.categories,
+      raw
+    ].join(" ");
+  }
+
+  function belongsToNosyBe(product) {
+    const content = getProductText(product);
+    return LOCATION_TERMS.some(pattern => pattern.test(content));
+  }
+
+  function stripHtml(value) {
+    const element = document.createElement("div");
+    element.innerHTML = String(value ?? "");
+    return (element.textContent || element.innerText || "").replace(/\s+/g, " ").trim();
+  }
+
+  function formatPrice(value, currency) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return "Prix sur demande";
+    const code = String(currency || "EUR").toUpperCase();
+    try {
+      return new Intl.NumberFormat("fr-FR", {
+        style: "currency",
+        currency: code,
+        maximumFractionDigits: 2
+      }).format(amount);
+    } catch (_) {
+      return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(amount) + " " + code;
+    }
+  }
+
+  async function api(table, params, from, to) {
     const cfg = window.MARIAGE_SUPABASE || {};
     if (!cfg.url || !cfg.anonKey) throw new Error("Configuration Supabase absente");
     const qs = new URLSearchParams(params).toString();
-    const response = await fetch(cfg.url + "/rest/v1/" + table + "?" + qs, {
-      headers: {
-        apikey: cfg.anonKey,
-        Authorization: "Bearer " + cfg.anonKey
-      }
-    });
-    if (!response.ok) throw new Error("Supabase HTTP " + response.status);
+    const headers = {
+      apikey: cfg.anonKey,
+      Authorization: "Bearer " + cfg.anonKey
+    };
+    if (from !== undefined && to !== undefined) {
+      headers["Range-Unit"] = "items";
+      headers.Range = from + "-" + to;
+    }
+    const response = await fetch(cfg.url + "/rest/v1/" + table + "?" + qs, { headers });
+    if (!response.ok) throw new Error("Supabase " + table + " HTTP " + response.status);
     return response.json();
   }
 
-  async function getPrice(slug) {
-    const products = await api("mm_products", {
-      select: "id,slug,published",
-      slug: "eq." + slug,
-      published: "eq.true",
-      limit: "1"
-    });
-    const product = products[0];
-    if (!product) return null;
-
-    const variations = await api("mm_product_variations", {
-      select: "regular_price,published,in_stock",
-      product_id: "eq." + product.id,
-      published: "eq.true",
-      in_stock: "eq.true",
-      order: "regular_price.asc",
-      limit: "1"
-    });
-
-    return variations[0]?.regular_price ?? null;
+  async function fetchAll(table, params) {
+    const all = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+      const page = await api(table, params, from, from + PAGE_SIZE - 1);
+      if (!Array.isArray(page)) throw new Error("Réponse Supabase invalide pour " + table);
+      all.push(...page);
+      if (page.length < PAGE_SIZE) break;
+    }
+    return all;
   }
 
-  function renderCard(item, price, index) {
-    const featured = item.featured;
-    const slug = encodeURIComponent(item.slug);
+  function getImage(product) {
+    if (product.featured_image_url) return product.featured_image_url;
+    const raw = product.raw_export;
+    const images = getRawValue(raw, ["Images", "images"]);
+    if (Array.isArray(images) && images.length) return images[0];
+    if (typeof images === "string" && images.trim()) return images.split(",")[0].trim();
+    return null;
+  }
+
+  function getSimpleProductPrice(product) {
+    const raw = product.raw_export;
+    const sale = getRawValue(raw, ["Sale price", "sale_price", "salePrice"]);
+    const regular = getRawValue(raw, ["Regular price", "regular_price", "regularPrice"]);
+    const value = sale !== null ? sale : regular;
+    return value === null ? null : {
+      value,
+      currency: getRawValue(raw, ["Currency", "currency"]) || "EUR"
+    };
+  }
+
+  function renderCard(product, price, index) {
+    const title = product.name || product.slug || "Prestation à Nosy Be";
+    const description = stripHtml(product.short_description || product.description_html || "Découvrez cette prestation de notre catalogue.");
+    const image = getImage(product);
+    const categories = Array.isArray(product.categories) ? product.categories : [];
+    const label = categories[0] || "EXPÉRIENCE À NOSY BE";
+    const featured = product.featured === true;
     const cardClass = featured
       ? "border-2 border-primary shadow-2xl shadow-primary/10"
       : "border border-outline-variant/70";
+    const imageBlock = image
+      ? `<div class="h-52 -mx-7 -mt-7 sm:-mx-8 sm:-mt-8 mb-6 overflow-hidden rounded-t-2xl bg-surface-container-high"><img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'"></div>`
+      : "";
+    const priceText = price ? formatPrice(price.value, price.currency) : "Prix sur demande";
+    const slug = encodeURIComponent(product.slug);
 
     return `
-      <article class="relative ${cardClass} rounded-2xl bg-surface-container-low/80 backdrop-blur-md p-7 sm:p-8 flex flex-col min-h-[556px] group transition-all duration-300 hover:-translate-y-1 hover:border-primary/60">
-        ${featured ? '<div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase whitespace-nowrap">SIGNATURE MARIAGE</div>' : ''}
-
-        <div>
-          <div class="text-xs uppercase tracking-widest font-bold mb-3 ${featured ? 'text-primary' : index === 2 ? 'text-tertiary-fixed' : 'text-secondary-fixed'}">
-            ${escapeHtml(item.label)}
-          </div>
-          <h3 class="text-2xl font-black text-white leading-tight tracking-tight mb-3 group-hover:text-primary transition-colors">
-            ${escapeHtml(item.title)}
-          </h3>
-          <p class="text-sm text-on-surface-variant leading-relaxed min-h-[72px]">
-            ${escapeHtml(item.description)}
-          </p>
-
-          <ul class="mt-6 space-y-4">
-            ${item.bullets.map(b => `
-              <li class="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/85 leading-snug">
-                <span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
-                <span>${escapeHtml(b)}</span>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-
+      <article class="relative ${cardClass} rounded-2xl bg-surface-container-low/80 backdrop-blur-md p-7 sm:p-8 flex flex-col min-h-[420px] group transition-all duration-300 hover:-translate-y-1 hover:border-primary/60">
+        ${imageBlock}
+        <div class="text-xs uppercase tracking-widest font-bold mb-3 ${featured ? 'text-primary' : index % 2 ? 'text-tertiary-fixed' : 'text-secondary-fixed'}">${escapeHtml(label)}</div>
+        <h3 class="text-2xl font-black text-white leading-tight tracking-tight mb-3 group-hover:text-primary transition-colors">${escapeHtml(title)}</h3>
+        <p class="text-sm text-on-surface-variant leading-relaxed line-clamp-4">${escapeHtml(description)}</p>
         <div class="mt-auto pt-8">
           <div class="text-xs text-on-surface-variant mb-1">À partir de</div>
-          <div class="flex items-baseline gap-1.5">
-            <span class="text-3xl font-black tracking-tight ${featured ? 'text-primary' : 'text-white'}">${formatPrice(price)}</span>
-            ${price !== null && price !== undefined ? `<span class="text-xs text-secondary">${escapeHtml(item.unit)}</span>` : ''}
-          </div>
-          <a href="/produit/${slug}"
-             class="mt-5 flex w-full h-11 items-center justify-center rounded-full px-5 text-xs font-black tracking-wide transition-all ${featured ? 'bg-primary text-on-primary shadow-lg shadow-primary/20 hover:brightness-105' : 'bg-surface-container-high border border-outline-variant text-white hover:border-primary/50 hover:text-primary'}">
-            ${escapeHtml(item.cta)}
-          </a>
+          <div class="text-2xl font-black tracking-tight ${featured ? 'text-primary' : 'text-white'}">${escapeHtml(priceText)}</div>
+          <a href="/produit/${slug}" class="mt-5 flex w-full h-11 items-center justify-center rounded-full px-5 text-xs font-black tracking-wide transition-all ${featured ? 'bg-primary text-on-primary shadow-lg shadow-primary/20 hover:brightness-105' : 'bg-surface-container-high border border-outline-variant text-white hover:border-primary/50 hover:text-primary'}">DÉCOUVRIR L'OFFRE</a>
         </div>
       </article>
     `;
@@ -573,13 +576,49 @@
 
   async function loadProducts() {
     try {
-      const prices = await Promise.all(PRODUCT_CONFIG.map(item => getPrice(item.slug)));
-      grid.innerHTML = PRODUCT_CONFIG.map((item, index) => renderCard(item, prices[index], index)).join('');
+      const products = await fetchAll("mm_products", {
+        select: "id,slug,name,short_description,description_html,featured_image_url,categories,raw_export,published,catalog_visibility,in_stock,featured,product_type",
+        published: "eq.true",
+        order: "id.asc"
+      });
+      const relevantProducts = products.filter(product => product.slug && belongsToNosyBe(product));
+
+      if (!relevantProducts.length) {
+        grid.innerHTML = '<div class="glass-panel rounded-2xl p-8 text-center text-on-surface-variant md:col-span-2 xl:col-span-3">Aucune prestation publiée de Nosy Be n’est actuellement disponible dans le catalogue.</div>';
+        return;
+      }
+
+      const pricesByProduct = new Map();
+      const productIds = relevantProducts.map(product => product.id).filter(Boolean);
+      for (let i = 0; i < productIds.length; i += 80) {
+        const batch = productIds.slice(i, i + 80);
+        const variations = await fetchAll("mm_product_variations", {
+          select: "product_id,regular_price,currency,published,in_stock",
+          product_id: "in.(" + batch.join(",") + ")",
+          published: "eq.true",
+          in_stock: "eq.true",
+          order: "regular_price.asc"
+        });
+        for (const variation of variations) {
+          if (variation.regular_price === null || variation.regular_price === undefined) continue;
+          const current = pricesByProduct.get(variation.product_id);
+          if (!current || Number(variation.regular_price) < Number(current.value)) {
+            pricesByProduct.set(variation.product_id, {
+              value: variation.regular_price,
+              currency: variation.currency || "EUR"
+            });
+          }
+        }
+      }
+
+      grid.innerHTML = relevantProducts.map((product, index) => {
+        const variationPrice = pricesByProduct.get(product.id);
+        const simplePrice = product.product_type === "variable" ? null : getSimpleProductPrice(product);
+        return renderCard(product, variationPrice || simplePrice, index);
+      }).join("");
     } catch (error) {
-      console.error("Nosy Be products:", error);
-      // On conserve les 3 cartes même si Supabase rencontre momentanément un problème.
-      const fallbackPrices = [1460, 1950, 450];
-      grid.innerHTML = PRODUCT_CONFIG.map((item, index) => renderCard(item, fallbackPrices[index], index)).join('');
+      console.error("Chargement des produits Nosy Be :", error);
+      grid.innerHTML = '<div class="glass-panel rounded-2xl p-8 text-center text-on-surface-variant md:col-span-2 xl:col-span-3">Impossible de charger le catalogue pour le moment. Merci de réessayer dans quelques instants.</div>';
     }
   }
 
