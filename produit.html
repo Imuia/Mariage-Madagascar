@@ -358,6 +358,7 @@ body.villa-product #mainImageButton{height:100%}
   // indices du titre, des descriptions et des variations.
   let IS_DURATION_PRODUCT = false;
   let BOOKING_MODE = 'event';
+  let IS_CIRCUIT_PRODUCT = false;
 
   // Images LOCALES du séjour : on ne touche pas aux autres produits.
   // Les noms correspondent exactement aux fichiers présents dans
@@ -634,18 +635,33 @@ body.villa-product #mainImageButton{height:100%}
 
   function findMoraVariation() {
     if (!IS_MORA_MORA_PRODUCT) return null;
-    return variations.find(variation => {
-      const attrs = parseMoraVariation(variation);
-      return attrs.guests === String(selectedMoraGuests) && attrs.bungalow === selectedMoraBungalow;
-    }) || null;
+    const candidates = variations.map(variation => ({ variation, ...parseMoraVariation(variation) }))
+      .filter(item => item.guests && item.bungalow === selectedMoraBungalow)
+      .sort((a, b) => Number(a.guests) - Number(b.guests));
+    if (!candidates.length) return null;
+    const guests = Math.max(1, Number(selectedMoraGuests) || 1);
+    // Utilise le tarif du palier atteint (prix par personne), sans dépasser
+    // les tarifs existants. Au-delà du dernier palier, son tarif reste applicable.
+    return (candidates.filter(item => Number(item.guests) <= guests).pop() || candidates[0]).variation;
+  }
+
+  function getMoraTotalPrice(variation) {
+    if (!variation) return null;
+    const tier = parseMoraVariation(variation);
+    const tierGuests = Number(tier.guests);
+    const guests = Number(selectedMoraGuests);
+    const tierTotal = Number(variation.regular_price);
+    if (!Number.isFinite(tierTotal) || !tierGuests || !Number.isInteger(guests) || guests < 1) return null;
+    return Math.round((tierTotal / tierGuests) * guests);
   }
 
   function updateMoraPrice() {
     const variation = findMoraVariation();
-    if (!variation) {
+    const total = getMoraTotalPrice(variation);
+    if (total == null) {
       els.price.textContent = 'Formule indisponible';
     } else {
-      els.price.textContent = euro(variation.regular_price);
+      els.price.textContent = euro(total);
     }
     const url = contactUrl(null);
     if (els.contactBtn) els.contactBtn.href = url;
@@ -664,10 +680,9 @@ body.villa-product #mainImageButton{height:100%}
       return;
     }
 
-    if (!guestsList.includes(String(selectedMoraGuests))) selectedMoraGuests = guestsList[0];
-    const formulasForGuests = parsed.filter(item => item.guests === String(selectedMoraGuests));
-    const hasNoBungalow = formulasForGuests.some(item => item.bungalow === 'sans');
-    const hasBungalow = formulasForGuests.some(item => item.bungalow === 'avec');
+    if (!Number.isInteger(Number(selectedMoraGuests)) || Number(selectedMoraGuests) < 1) selectedMoraGuests = guestsList[0];
+    const hasNoBungalow = parsed.some(item => item.bungalow === 'sans');
+    const hasBungalow = parsed.some(item => item.bungalow === 'avec');
     if (selectedMoraBungalow === 'avec' && !hasBungalow) selectedMoraBungalow = 'sans';
     if (selectedMoraBungalow === 'sans' && !hasNoBungalow && hasBungalow) selectedMoraBungalow = 'avec';
 
@@ -679,9 +694,8 @@ body.villa-product #mainImageButton{height:100%}
     els.paxButtons.innerHTML = `
       <div>
         <label class="block text-sm font-medium mb-2" for="mora-guests">Nombre d’invités</label>
-        <select id="mora-guests" class="w-full border border-white/10 rounded-xl px-3 py-3 text-sm font-medium bg-[#0f1524]/80 text-[#dbe7f0] focus:outline-none focus:ring-2 focus:ring-[#7dd3fc]/40">
-          ${guestsList.map(value => `<option value="${esc(value)}" ${value === String(selectedMoraGuests) ? 'selected' : ''}>${esc(value)} personnes</option>`).join('')}
-        </select>
+        <input id="mora-guests" type="number" min="1" step="1" value="${esc(selectedMoraGuests)}" inputmode="numeric" required
+          class="w-full border border-white/10 rounded-xl px-3 py-3 text-sm font-medium bg-[#0f1524]/80 text-[#dbe7f0] focus:outline-none focus:ring-2 focus:ring-[#7dd3fc]/40" />
       </div>
       <div>
         <label class="block text-sm font-medium mb-2" for="mora-bungalow">Hébergement</label>
@@ -691,10 +705,9 @@ body.villa-product #mainImageButton{height:100%}
         </select>
       </div>`;
 
-    document.getElementById('mora-guests')?.addEventListener('change', event => {
-      selectedMoraGuests = event.target.value;
-      selectedMoraBungalow = 'sans';
-      renderMoraOptions();
+    document.getElementById('mora-guests')?.addEventListener('input', event => {
+      const value = Number(event.target.value);
+      selectedMoraGuests = Number.isInteger(value) && value > 0 ? String(value) : '';
       updateMoraPrice();
     });
     document.getElementById('mora-bungalow')?.addEventListener('change', event => {
@@ -1047,6 +1060,14 @@ body.villa-product #mainImageButton{height:100%}
     const hint = document.getElementById('bookingDurationHint');
     if (!hint) return;
 
+    if (BOOKING_MODE === 'date_only') {
+      hint.textContent = bookingDate
+        ? `Date sélectionnée : ${new Date(bookingDate + 'T00:00:00').toLocaleDateString('fr-FR')}.`
+        : 'Sélectionnez la date de votre circuit.';
+      hint.className = 'text-xs text-[#8fa3b3]';
+      return;
+    }
+
     if (BOOKING_MODE === 'event') {
       if (!bookingDate) {
         hint.textContent = 'Sélectionnez la date de votre événement, puis ses heures.';
@@ -1103,6 +1124,8 @@ body.villa-product #mainImageButton{height:100%}
       document.getElementById('booking-date')?.focus();
       return false;
     }
+
+    if (BOOKING_MODE === 'date_only') return true;
 
     if (BOOKING_MODE === 'event') {
       if (!bookingStartTime) {
@@ -1168,6 +1191,30 @@ body.villa-product #mainImageButton{height:100%}
     if (bookingDate && bookingDate < minDate) bookingDate = '';
 
     const isEvent = BOOKING_MODE === 'event';
+    if (BOOKING_MODE === 'date_only') {
+      bookingEndDate = '';
+      bookingStartTime = '';
+      bookingEndTime = '';
+      els.bookingDateWrap.innerHTML = `
+        <div class="w-full space-y-3">
+          <label class="block text-sm font-semibold mb-2 cursor-pointer" for="booking-date">
+            Date du circuit <span class="text-[#7dd3fc]">*</span>
+          </label>
+          <input id="booking-date" type="date" min="${minDate}" value="${esc(bookingDate)}" required
+            class="w-full border border-white/10 rounded-xl px-4 py-3 text-sm bg-[#0f1524]/80 text-[#c8d6e3] focus:outline-none focus:ring-2 focus:ring-[#7dd3fc]/40"
+            aria-label="Choisir la date du circuit">
+          <div id="bookingDurationHint" class="text-xs text-[#8fa3b3]" aria-live="polite"></div>
+        </div>`;
+      const dateInput = els.bookingDateWrap.querySelector('#booking-date');
+      dateInput?.addEventListener('click', () => { try { dateInput.showPicker?.(); } catch {} });
+      dateInput?.addEventListener('change', event => {
+        bookingDate = event.target.value || '';
+        refreshBookingState();
+        refreshBookingActionLinks();
+      });
+      refreshBookingState();
+      return;
+    }
     if (isEvent) {
       // Les expériences ponctuelles utilisent une date et deux heures.
       // On ignore une éventuelle date de fin héritée d'une ancienne URL.
@@ -1606,6 +1653,17 @@ body.villa-product #mainImageButton{height:100%}
   function addToCart(event) {
     if (event) event.preventDefault();
 
+    if (IS_MORA_MORA_PRODUCT) {
+      const guestInput = document.getElementById('mora-guests');
+      const guestCount = Number(guestInput?.value);
+      if (!Number.isInteger(guestCount) || guestCount < 1) {
+        alert("Merci d'indiquer un nombre d'invités supérieur ou égal à 1.");
+        guestInput?.focus();
+        return;
+      }
+      selectedMoraGuests = String(guestCount);
+    }
+
     if (IS_GUEST_COUNT_PRODUCT) {
       const guestInput = document.getElementById('guestCountPaxInput');
       const guestCount = Number(guestInput?.value);
@@ -1625,7 +1683,7 @@ body.villa-product #mainImageButton{height:100%}
     if (IS_MORA_MORA_PRODUCT) {
       selectedVariation = findMoraVariation() || variations[0];
       currentOptions = {
-        'Nombre d’invités': selectedMoraGuests,
+        'Nombre d’invités': Number(selectedMoraGuests),
         'Hébergement': selectedMoraBungalow === 'avec' ? 'Avec bungalow' : 'Sans bungalow'
       };
     } else if (IS_DREAM_SAINTEMARIE_PRODUCT) {
@@ -1673,8 +1731,10 @@ body.villa-product #mainImageButton{height:100%}
       event_date: BOOKING_MODE === 'event' ? (bookingDate || '') : '',
       event_start_time: BOOKING_MODE === 'event' ? (bookingStartTime || '') : '',
       event_end_time: BOOKING_MODE === 'event' ? (bookingEndTime || '') : '',
-      pax: selectedPax || (selectedVariation ? selectedVariation.pax : null),
-      price: selectedVariation ? selectedVariation.regular_price : (product.regular_price || 0),
+      pax: IS_MORA_MORA_PRODUCT ? Number(selectedMoraGuests) : (selectedPax || (selectedVariation ? selectedVariation.pax : null)),
+      price: IS_MORA_MORA_PRODUCT
+        ? (getMoraTotalPrice(selectedVariation) ?? 0)
+        : (selectedVariation ? selectedVariation.regular_price : (product.regular_price || 0)),
       // Garder les horaires dans options_snapshot côté commande sans les afficher
       // comme des options tarifaires du produit.
       options: {
@@ -1787,6 +1847,15 @@ body.villa-product #mainImageButton{height:100%}
     }
 
     BOOKING_MODE = resolveBookingMode();
+    // Appliquer la réservation sans heures uniquement aux produits rangés
+    // dans la catégorie « circuit(s) » ; ne pas se baser sur le texte descriptif.
+    const circuitCategories = Array.isArray(product?.categories)
+      ? product.categories.join(' ')
+      : String(product?.categories || '');
+    const normalizedCircuitCategories = circuitCategories.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    IS_CIRCUIT_PRODUCT = /\bcircuits?\b/.test(normalizedCircuitCategories);
+    if (IS_CIRCUIT_PRODUCT) BOOKING_MODE = 'date_only';
     // On utilise les dates/heures strictement compatibles avec le mode détecté.
     if (BOOKING_MODE === 'event') {
       bookingEndDate = '';
