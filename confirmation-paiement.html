@@ -166,6 +166,13 @@
     return Boolean(item && COUPLE_STAY_DURATIONS[String(item.slug || '').toLowerCase()]);
   }
 
+  function isMoraMora(item, localItem = {}) {
+    const moraSlug = 'votre-mariage-de-reve-au-mora-mora-ile-sainte-marie-madagascar';
+    const slug = String(item?.slug || localItem?.slug || '').toLowerCase();
+    const name = String(item?.product_name || item?.name || localItem?.name || '').toLowerCase();
+    return slug === moraSlug || name.includes('mariage de rêve au mora mora');
+  }
+
   function stayDurationLabel(item) {
     if (!item) return '';
     const slug = String(item.slug || '').toLowerCase();
@@ -265,7 +272,7 @@
                 <div class="text-xs text-[#7dd3fc] mt-1">Date de fin / départ : ${esc(formatDate(departureDate))}</div>
               ` : `
                 <div class="text-xs text-[#7dd3fc] mt-2">Date de l’événement : ${esc(formatDate(eventDate))}</div>
-                <div class="text-xs text-[#7dd3fc] mt-1">Horaires : ${esc(startTime || '—')} – ${esc(endTime || '—')}</div>
+                ${!isMoraMora(item, localItem) ? `<div class="text-xs text-[#7dd3fc] mt-1">Horaires : ${esc(startTime || '—')} – ${esc(endTime || '—')}</div>` : ''}
               `}
               ${paxCount(item, localItem) ? `<div class="text-xs text-[#7dd3fc] mt-1">Nombre de personnes : ${paxCount(item, localItem)} ${paxCount(item, localItem) === 1 ? 'personne' : 'personnes'}</div>` : ''}
               ${(isCoupleStay(item) || isCoupleStay(localItem)) ? `<div class="text-xs text-[#7dd3fc] mt-1">Durée du séjour : ${esc(stayDurationLabel(localItem) || stayDurationLabel(item))}</div>` : ''}
