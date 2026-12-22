@@ -181,7 +181,7 @@
 
 <script>
 // URL publique de production : ne jamais envoyer les liens d'authentification vers localhost.
-const MM_AUTH_REDIRECT_ORIGIN = 'https://mariage-madagascar.vercel.app';
+const MM_AUTH_REDIRECT_ORIGIN = window.location.origin;
 let authMode = 'login';
 function togglePasswordVisibility() {
   const pwdInput=document.getElementById('password'), eyeIcon=document.getElementById('eyeIcon');
@@ -224,7 +224,7 @@ async function handleLogin(event){
       const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:MM_AUTH_REDIRECT_ORIGIN+'/espace-client/index.html'}});
       if(error)throw error;
       if(data.session){location.href='/espace-client/index.html';return;}
-      authFeedback('Compte créé. Consultez votre boîte email pour confirmer votre adresse avant de vous connecter.');
+      authFeedback('Compte créé. Consultez votre boîte email et confirmez votre adresse. Vous pourrez ensuite vous connecter avec votre email et votre mot de passe.');
     }else{
       const {data,error}=await client.auth.signInWithPassword({email,password});
       if(error)throw error;if(!data.session)throw new Error('Connexion non confirmée. Vérifiez votre email.');
