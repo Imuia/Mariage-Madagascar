@@ -59,6 +59,11 @@
             <span>CRM</span>
           </a>
 
+          <a href="clients.html" class="mm-nav-link ${currentPage === 'clients.html' ? 'active' : ''}">
+            <span class="material-symbols-outlined" style="${currentPage === 'clients.html' ? "font-variation-settings:'FILL' 1;" : ''}">person</span>
+            <span>Clients</span>
+          </a>
+
           <a href="sejours.html" class="mm-nav-link ${currentPage === 'sejours.html' ? 'active' : ''}">
             <span class="material-symbols-outlined" style="${currentPage === 'sejours.html' ? "font-variation-settings:'FILL' 1;" : ''}">explore</span>
             <span>Séjours</span>

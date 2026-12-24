@@ -104,6 +104,7 @@
     const validPages = [
       'index.html',
       'crm.html',
+      'clients.html',
       'sejours.html',
       'mariages.html',
       'finance.html',
