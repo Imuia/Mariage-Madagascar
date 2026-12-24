@@ -1336,12 +1336,13 @@
   function imageDisplayUrl(localPath, sourceUrl) {
     const local = String(localPath || '').trim();
     const source = String(sourceUrl || '').trim();
+    const rewriteLegacy = (url) => url.replace(/^https?:\/\/mariage-madagascar\.vercel\.app(?=\/|$)/i, 'https://www.mariage-madagascar.com');
     // A path uploaded by this admin is authoritative: render it from Storage even
     // if a legacy external source_url is also present.
     if (isManagedStoragePath(local)) return supabasePublicImageUrl(local);
-    if (/^https?:\/\//i.test(local)) return local;
+    if (/^https?:\/\//i.test(local)) return rewriteLegacy(local);
     if (local.startsWith('/')) return local;
-    if (/^https?:\/\//i.test(source)) return source;
+    if (/^https?:\/\//i.test(source)) return rewriteLegacy(source);
     if (source.startsWith('/')) return source;
     if (isManagedStoragePath(source)) return supabasePublicImageUrl(source);
     const fallback = local || source;
