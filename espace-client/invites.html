@@ -94,7 +94,14 @@ table{border-collapse:collapse;min-width:780px;width:100%}th,td{padding:14px 13p
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.add('hidden'),2800)}
- function initials(g){return (g.first.split(/\s+/)[0][0]+g.last[0]).toUpperCase()}
+ function initials(g){
+   const f=String(g.first||'').trim(), l=String(g.last||'').trim();
+   if(f&&l)return (f[0]+l[0]).toUpperCase();
+   const words=(f||l).split(/\s+/).filter(Boolean);
+   if(words.length>=2)return (words[0][0]+words[1][0]).toUpperCase();
+   if(words.length===1)return words[0].slice(0,2).toUpperCase();
+   return 'IN';
+ }
  function filtered(){
    const q=$('searchInput').value.trim().toLocaleLowerCase('fr'),st=$('statusFilter').value,sort=$('sortSelect').value;
    let list=guests.filter(g=>(category==='all'||g.category===category)&&(st==='all'||g.status===st)&&[g.first,g.last,g.email,g.category,g.table,g.menu,g.diet].join(' ').toLocaleLowerCase('fr').includes(q));
@@ -286,7 +293,7 @@ table{border-collapse:collapse;min-width:780px;width:100%}th,td{padding:14px 13p
 
      if (error) throw error;
      guests = (dbGuests || []).map(g => {
-       const parts = String(g.name || '').trim().split(/\\s+/);
+       const parts = String(g.name || '').trim().split(/\s+/).filter(Boolean);
        return {
          id: g.id,
          first: parts.shift() || '',

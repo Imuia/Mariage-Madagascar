@@ -114,8 +114,8 @@
         <span class="material-symbols-outlined text-3xl">lock</span>
       </div>
       <p class="text-xs font-bold text-primary uppercase tracking-widest mb-1">ESPACE PRIVÉ CLIENT</p>
-      <h1 class="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Connexion</h1>
-      <p class="text-on-surface-variant text-xs sm:text-sm mt-2">Accédez au suivi de vos préparatifs, contrats et échéances.</p>
+      <h1 id="auth-heading" class="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">Connexion</h1>
+      <p id="auth-subtitle" class="text-on-surface-variant text-xs sm:text-sm mt-2">Accédez au suivi de vos préparatifs, contrats et échéances.</p>
     </div>
 
     <!-- Login Form -->
@@ -164,9 +164,43 @@
 
     </form>
 
+    <!-- Password Recovery Form (shown on PASSWORD_RECOVERY) -->
+    <form id="recoveryForm" class="hidden flex-col gap-4 mt-2" onsubmit="handlePasswordRecovery(event)">
+      <div class="flex flex-col gap-1.5">
+        <label for="newPassword" class="text-xs font-semibold text-on-surface-variant">Nouveau mot de passe</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">lock_reset</span>
+          <input type="password" id="newPassword" name="newPassword" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" class="w-full glass-input text-on-surface placeholder:text-on-surface-variant/40 text-sm rounded-xl py-3 pl-11 pr-11">
+          <button type="button" onclick="toggleInputVisibility('newPassword','eyeNewPassword')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-lg" id="eyeNewPassword">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="confirmNewPassword" class="text-xs font-semibold text-on-surface-variant">Confirmer le mot de passe</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">key</span>
+          <input type="password" id="confirmNewPassword" name="confirmNewPassword" required minlength="8" autocomplete="new-password" placeholder="Confirmez votre mot de passe" class="w-full glass-input text-on-surface placeholder:text-on-surface-variant/40 text-sm rounded-xl py-3 pl-11 pr-11">
+          <button type="button" onclick="toggleInputVisibility('confirmNewPassword','eyeConfirmNewPassword')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-lg" id="eyeConfirmNewPassword">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full bg-primary text-on-primary font-bold py-3.5 px-6 rounded-xl hover:bg-primary/90 transition-all flex items-center justify-center gap-2 text-sm shadow-[0_0_20px_rgba(125,211,252,0.25)] active:scale-95 mt-2">
+        <span class="material-symbols-outlined text-lg">check_circle</span>
+        <span id="recovery-submit-label">Enregistrer le nouveau mot de passe</span>
+      </button>
+
+      <button type="button" id="cancel-recovery" class="text-xs text-on-surface-variant hover:text-primary transition-colors text-center mt-1">
+        Retour à la connexion
+      </button>
+    </form>
+
     <p id="auth-feedback" role="status" aria-live="polite" class="hidden text-sm rounded-xl px-3 py-2"></p>
     <!-- Help Note -->
-    <div class="pt-4 border-t border-primary/10 text-center">
+    <div id="auth-footer-note" class="pt-4 border-t border-primary/10 text-center">
       <p class="text-xs text-on-surface-variant" id="auth-mode-note">Pas encore de compte ? <button type="button" id="toggle-auth-mode" class="text-primary hover:underline font-medium">Créer un compte</button></p>
       <p class="text-xs text-on-surface-variant mt-2">Si votre mariage est déjà suivi par notre équipe, utilisez l'adresse email communiquée lors de votre dossier.</p>
     </div>
@@ -182,11 +216,44 @@
 <script>
 // URL publique de production : ne jamais envoyer les liens d'authentification vers localhost.
 const MM_AUTH_REDIRECT_ORIGIN = window.location.origin;
+const INITIAL_SEARCH_PARAMS = new URLSearchParams(window.location.search);
+const INITIAL_HASH_PARAMS = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 let authMode = 'login';
-function togglePasswordVisibility() {
-  const pwdInput=document.getElementById('password'), eyeIcon=document.getElementById('eyeIcon');
+let recoveryActive = false;
+
+function toggleInputVisibility(inputId, iconId) {
+  const pwdInput=document.getElementById(inputId), eyeIcon=document.getElementById(iconId);
+  if(!pwdInput||!eyeIcon)return;
   if(pwdInput.type==='password'){pwdInput.type='text';eyeIcon.textContent='visibility_off';}
   else{pwdInput.type='password';eyeIcon.textContent='visibility';}
+}
+function togglePasswordVisibility() {
+  toggleInputVisibility('password','eyeIcon');
+}
+function setRecoveryMode(active) {
+  recoveryActive = Boolean(active);
+  const loginForm = document.getElementById('loginForm');
+  const recoveryForm = document.getElementById('recoveryForm');
+  const footerNote = document.getElementById('auth-footer-note');
+  const heading = document.getElementById('auth-heading');
+  const subtitle = document.getElementById('auth-subtitle');
+  loginForm.classList.toggle('hidden', recoveryActive);
+  loginForm.classList.toggle('flex', !recoveryActive);
+  recoveryForm.classList.toggle('hidden', !recoveryActive);
+  recoveryForm.classList.toggle('flex', recoveryActive);
+  if (footerNote) footerNote.classList.toggle('hidden', recoveryActive);
+  if (recoveryActive) {
+    heading.textContent = 'Nouveau mot de passe';
+    subtitle.textContent = 'Choisissez un nouveau mot de passe d’au moins 8 caractères pour votre espace client.';
+  } else {
+    heading.textContent = authMode === 'signup' ? 'Créer mon compte' : 'Connexion';
+    subtitle.textContent = 'Accédez au suivi de vos préparatifs, contrats et échéances.';
+  }
+}
+function cleanAuthUrl() {
+  if (window.location.search || window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
 }
 function authFeedback(message,type='info'){
   const el=document.getElementById('auth-feedback');el.textContent=message;el.classList.remove('hidden');
@@ -199,11 +266,20 @@ document.getElementById('toggle-auth-mode').addEventListener('click',()=>{
   const nameWrap=document.getElementById('signup-name-wrap');
   nameWrap.classList.toggle('hidden',authMode!=='signup');nameWrap.classList.toggle('flex',authMode==='signup');
   document.getElementById('fullName').required=authMode==='signup';
-  document.querySelector('h1').textContent=authMode==='signup'?'Créer mon compte':'Connexion';
+  document.getElementById('auth-heading').textContent=authMode==='signup'?'Créer mon compte':'Connexion';
   document.getElementById('submit-label').textContent=authMode==='signup'?'Créer mon compte':'Se connecter';
   document.getElementById('toggle-auth-mode').textContent=authMode==='signup'?'Se connecter':'Créer un compte';
   document.getElementById('auth-mode-note').firstChild.textContent=authMode==='signup'?'Vous avez déjà un compte ? ':'Pas encore de compte ? ';
   document.getElementById('auth-feedback').classList.add('hidden');
+});
+document.getElementById('cancel-recovery').addEventListener('click', async ()=>{
+  if (window.mmSupabase?.auth) {
+    try { await window.mmSupabase.auth.signOut({ scope: 'local' }); } catch (_) {}
+  }
+  document.getElementById('recoveryForm').reset();
+  setRecoveryMode(false);
+  document.getElementById('auth-feedback').classList.add('hidden');
+  cleanAuthUrl();
 });
 document.getElementById('forgot-password').addEventListener('click',async e=>{
   e.preventDefault();const email=document.getElementById('email').value.trim();
@@ -211,6 +287,77 @@ document.getElementById('forgot-password').addEventListener('click',async e=>{
   if(!window.mmSupabase){authFeedback('Connexion Supabase indisponible. Réessayez plus tard.','error');return;}
   const {error}=await window.mmSupabase.auth.resetPasswordForEmail(email,{redirectTo:MM_AUTH_REDIRECT_ORIGIN+'/espace-client/login.html'});
   authFeedback(error?error.message:'Si cette adresse correspond à un compte, un email de réinitialisation va être envoyé.',error?'error':'info');
+});
+async function handlePasswordRecovery(event){
+  event.preventDefault();
+  const client=window.mmSupabase;
+  if(!client){authFeedback('Connexion Supabase indisponible. Réessayez plus tard.','error');return;}
+  const newPassword=document.getElementById('newPassword').value;
+  const confirmPassword=document.getElementById('confirmNewPassword').value;
+  if(newPassword.length<8){authFeedback('Le mot de passe doit contenir au moins 8 caractères.','error');return;}
+  if(newPassword!==confirmPassword){authFeedback('Les mots de passe ne correspondent pas.','error');return;}
+  const button=document.querySelector('#recoveryForm button[type="submit"]'),old=button.innerHTML;
+  button.disabled=true;button.innerHTML='<span>Mise à jour…</span>';
+  try{
+    const {error}=await client.auth.updateUser({password:newPassword});
+    if(error)throw error;
+    try{await client.auth.signOut({scope:'local'});}catch(_){}
+    document.getElementById('recoveryForm').reset();
+    authMode='login';
+    setRecoveryMode(false);
+    cleanAuthUrl();
+    authFeedback('Mot de passe mis à jour avec succès. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.');
+  }catch(err){
+    authFeedback(err.message||'Impossible de mettre à jour le mot de passe. Demandez un nouveau lien.','error');
+  }finally{
+    button.disabled=false;button.innerHTML=old;
+  }
+}
+document.addEventListener('DOMContentLoaded', async ()=>{
+  const client=window.mmSupabase;
+  if(!client?.auth)return;
+  const urlError=INITIAL_SEARCH_PARAMS.get('error_description')||INITIAL_HASH_PARAMS.get('error_description');
+  if(urlError){
+    authFeedback(urlError,'error');
+    cleanAuthUrl();
+    return;
+  }
+  const hasRecoveryType=INITIAL_HASH_PARAMS.get('type')==='recovery'||INITIAL_SEARCH_PARAMS.get('type')==='recovery';
+  const tokenHash=INITIAL_SEARCH_PARAMS.get('token_hash');
+  const hasCode=INITIAL_SEARCH_PARAMS.has('code');
+
+  const activateRecovery=(message)=>{
+    if(recoveryActive)return;
+    setRecoveryMode(true);
+    cleanAuthUrl();
+    authFeedback(message||'Lien vérifié. Saisissez votre nouveau mot de passe ci-dessous.');
+  };
+
+  // detectSessionInUrl (supabase-client.js) gère déjà ?code= et #access_token une seule fois.
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'&&session){
+      activateRecovery();
+    }
+  });
+
+  if(tokenHash&&hasRecoveryType&&!hasCode){
+    try{
+      const {data,error}=await client.auth.verifyOtp({token_hash:tokenHash,type:'recovery'});
+      if(error)throw error;
+      if(data?.session)activateRecovery();
+    }catch(err){
+      authFeedback(err.message||'Lien de réinitialisation invalide ou expiré.','error');
+      cleanAuthUrl();
+    }
+    return;
+  }
+
+  if(hasRecoveryType){
+    try{
+      const {data}=await client.auth.getSession();
+      if(data?.session)activateRecovery();
+    }catch(_){}
+  }
 });
 async function handleLogin(event){
   event.preventDefault();const client=window.mmSupabase;
