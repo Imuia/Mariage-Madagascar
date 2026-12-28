@@ -52,6 +52,11 @@
       "permanent": true
     },
     {
+      "source": "/-villa-luxe-au-paradis-les-pieds-dans-leau-demande-en-mariage-sur-le-ponton-",
+      "destination": "/villa-de-luxe-au-paradis-les-pieds-dans-leau-demande-en-mariage-sur-le-ponton",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
