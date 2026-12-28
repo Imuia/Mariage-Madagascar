@@ -1,4 +1,4 @@
-/* Mariage Madagascar — composants globaux */
+/* Mariage Madagascar — composants globaux + SEO + favicon */
 (function(){
   'use strict';
 
@@ -23,7 +23,30 @@
     }
   }
 
+  function ensureSeoAndFavicon(){
+    const robotsContent = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    let robots = document.head.querySelector('meta[name="robots"]');
+
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.setAttribute('name', 'robots');
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute('content', robotsContent);
+
+    // Utilise le favicon existant à la racine, sans créer une nouvelle icône.
+    let favicon = document.head.querySelector('link[rel~="icon"]');
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.setAttribute('rel', 'icon');
+      document.head.appendChild(favicon);
+    }
+    favicon.setAttribute('href', '/favicon.ico');
+    favicon.setAttribute('type', 'image/x-icon');
+  }
+
   document.addEventListener('DOMContentLoaded',()=>{
+    ensureSeoAndFavicon();
     mount('[data-global-header]','/components/header.html');
     mount('[data-global-footer]','/components/footer.html');
   });
