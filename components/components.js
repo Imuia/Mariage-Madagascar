@@ -45,9 +45,15 @@
     favicon.setAttribute('type', 'image/x-icon');
   }
 
-  document.addEventListener('DOMContentLoaded',()=>{
+  function initGlobalComponents(){
     ensureSeoAndFavicon();
     mount('[data-global-header]','/components/header.html');
     mount('[data-global-footer]','/components/footer.html');
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGlobalComponents, { once: true });
+  } else {
+    initGlobalComponents();
+  }
 })();
