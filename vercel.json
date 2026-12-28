@@ -57,6 +57,15 @@
       "destination": "https://www.mariage-madagascar.com/:path*",
       "permanent": true
     }
+	{
+  "redirects": [
+    {
+      "source": "/tour-de-lile-de-nosy-be-une-aventure-tropicale-inoubliable-",
+      "destination": "/tour-de-lile-de-nosy-be-une-aventure-tropicale-inoubliable",
+      "permanent": true
+    }
+  ]
+}
   ],
   "rewrites": [
     {
