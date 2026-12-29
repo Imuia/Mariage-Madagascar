@@ -197,6 +197,11 @@
       "permanent": true
     },
     {
+      "source": "/nosy-komba-le-paradis-des-lemuriens-et-des-maries-copy",
+      "destination": "/nosy-komba-le-paradis-des-lemuriens-et-des-maries",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
