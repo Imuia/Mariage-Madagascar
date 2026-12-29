@@ -192,6 +192,11 @@
       "permanent": true
     },
     {
+      "source": "/organisation-mariage-madagascar",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
