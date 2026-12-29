@@ -88,7 +88,21 @@ Séjour Romantique à|Romantic stay in|Романтический отдых в|
 Voyage de Noces|Honeymoon Trip|Свадебное путешествие|رحلة شهر العسل|Dia volan-tantely|Viaje de novios
 Vol retour vers Antananarivo|Return flight to Antananarivo|Обратный рейс в Антананариву|رحلة العودة إلى أنتاناناريفو|Sidina miverina any Antananarivo|Vuelo de regreso a Antananarivo
 Retour depuis|Return from|Возвращение из|العودة من|Fiverenana avy any|Regreso desde
-Découvrir Nosy Saba|Discover Nosy Saba|Открыть Нуси-Саба|اكتشفوا نوسي سابا|Fantaro Nosy Saba|Descubrir Nosy Saba`;
+Découvrir Nosy Saba|Discover Nosy Saba|Открыть Нуси-Саба|اكتشفوا نوسي سابا|Fantaro Nosy Saba|Descubrir Nosy Saba
+Une parenthèse insulaire confidentielle.|A secluded island escape.|Уединённый отдых на острове.|ملاذ هادئ على الجزيرة.|Fialan-tsasatra mangina eny amin’ny nosy.|Una escapada íntima en la isla.
+Une île paisible bordée par l’océan Indien.|A peaceful island bordered by the Indian Ocean.|Спокойный остров на берегу Индийского океана.|جزيرة هادئة تحيط بها مياه المحيط الهندي.|Nosy milamina voahodidin’ny Ranomasimbe Indianina.|Una isla tranquila bañada por el océano Índico.
+Baies spectaculaires et grand nord malgache.|Spectacular bays and the wild north of Madagascar.|Великолепные бухты и дикий север Мадагаскара.|خلجان خلابة وشمال مدغشقر الساحر.|Helodrano mahafinaritra sy ny faritra avaratr’i Madagasikara.|Bahías espectaculares y el gran norte de Madagascar.
+La capitale et ses demeures de charme.|The capital and its charming residences.|Столица и её очаровательные особняки.|العاصمة ومساكنها الساحرة.|Ny renivohitra sy ireo trano fonenana kanto ao aminy.|La capital y sus encantadoras residencias.
+La côte ouest et l’allée des baobabs.|The west coast and the Avenue of the Baobabs.|Западное побережье и Аллея баобабов.|الساحل الغربي وشارع أشجار الباوباب.|Ny morontsiraka andrefana sy ny lalan’ny baobab.|La costa oeste y la Avenida de los Baobabs.
+Lagons, plages et paysages du sud.|Lagoons, beaches and southern landscapes.|Лагуны, пляжи и пейзажи юга.|بحيرات ساحلية وشواطئ ومناظر طبيعية جنوبية.|Lagoon, tora-pasika ary tontolo any atsimo.|Lagunas, playas y paisajes del sur.
+Île aux Parfums, plages et lagons.|Island of Fragrance, beaches and lagoons.|Остров ароматов, пляжи и лагуны.|جزيرة العطور والشواطئ والبحيرات الساحلية.|Nosy manitra, tora-pasika ary lagoon.|Isla de los perfumes, playas y lagunas.
+Mariage, lune de miel et séjour sur mesure selon vos envies.|Weddings, honeymoons and tailor-made stays to suit your wishes.|Свадьбы, медовый месяц и отдых по индивидуальной программе.|حفلات زفاف وشهر عسل وإقامة مصممة حسب رغباتكم.|Mariazy, volan-tantely ary fialan-tsasatra namboarina araka ny fanirianareo.|Bodas, lunas de miel y estancias a medida según tus deseos.
+Bodas, Luna de miel et séjour sur mesure selon vos envies.|Weddings, honeymoons and tailor-made stays to suit your wishes.|Свадьбы, медовый месяц и отдых по индивидуальной программе.|حفلات زفاف وشهر عسل وإقامة مصممة حسب رغباتكم.|Mariazy, volan-tantely ary fialan-tsasatra namboarina araka ny fanirianareo.|Bodas, lunas de miel y estancias a medida según tus deseos.
+Bodas, Luna de miel y séjour sur mesure selon vos envies.|Bodas, honeymoons and tailor-made stays to suit your wishes.|Свадьбы, медовый месяц и отдых по индивидуальной программе.|حفلات زفاف وشهر عسل وإقامة مصممة حسب رغباتكم.|Mariazy, volan-tantely ary fialan-tsasatra namboarina araka ny fanirianareo.|Bodas, lunas de miel y estancias a medida según tus deseos.
+Bodas, Luna de miel et séjour sur mesure|Weddings, honeymoons and tailor-made stays|Свадьбы, медовый месяц и отдых по индивидуальной программе|حفلات زفاف وشهر عسل وإقامة مصممة حسب رغباتكم|Mariazy, volan-tantely ary fialan-tsasatra namboarina|Bodas, lunas de miel y estancias a medida
+Découvrez|Discover|Откройте|اكتشفوا|Fantaro|Descubre
+VOL RETOUR VERS ANTANANARIVO|RETURN FLIGHT TO ANTANANARIVO|ОБРАТНЫЙ РЕЙС В АНТАНАНАРИВУ|رحلة العودة إلى أنتاناناريفو|SIDINA MIVERINA ANY ANTANANARIVO|VUELO DE REGRESO A ANTANANARIVO
+DESTINATION À DÉCOUVRIR|DESTINATION TO DISCOVER|НАПРАВЛЕНИЕ ДЛЯ ЗНАКОМСТВА|وجهة تستحق الاكتشاف|TOERANA HO FANTARINA|DESTINO POR DESCUBRIR`;
 const languages=['fr','en','ru','ar','mg','es'];
 const storageKey='mm-language';
 const dictionaries={};
