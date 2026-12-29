@@ -45,8 +45,18 @@
     favicon.setAttribute('type', 'image/png');
   }
 
+  function loadTranslations(){
+    if(document.querySelector('script[data-mm-translations]')) return;
+    const script=document.createElement('script');
+    script.src='/components/translations.js';
+    script.defer=true;
+    script.dataset.mmTranslations='true';
+    document.head.appendChild(script);
+  }
+
   function initGlobalComponents(){
     ensureSeoAndFavicon();
+    loadTranslations();
     mount('[data-global-header]','/components/header.html');
     mount('[data-global-footer]','/components/footer.html');
   }
