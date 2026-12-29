@@ -45,20 +45,19 @@
     favicon.setAttribute('type', 'image/png');
   }
 
-  function loadTranslations(){
-    if(document.querySelector('script[data-mm-translations]')) return;
-    const script=document.createElement('script');
-    script.src='/components/translations.js';
-    script.defer=true;
-    script.dataset.mmTranslations='true';
-    document.head.appendChild(script);
-  }
-
   function initGlobalComponents(){
     ensureSeoAndFavicon();
-    loadTranslations();
-    mount('[data-global-header]','/components/header.html');
-    mount('[data-global-footer]','/components/footer.html');
+    Promise.all([
+      mount('[data-global-header]','/components/header.html'),
+      mount('[data-global-footer]','/components/footer.html')
+    ]).then(function(){
+      if(document.querySelector('script[data-mm-i18n]')) return;
+      var script=document.createElement('script');
+      script.src='/components/mariage-i18n.js';
+      script.defer=true;
+      script.dataset.mmI18n='true';
+      document.body.appendChild(script);
+    });
   }
 
   if (document.readyState === 'loading') {
