@@ -8,6 +8,7 @@ Services|Services|Услуги|الخدمات|Tolotra|Servicios
 Blog|Blog|Блог|المدونة|Bilaogy|Blog
 Lunes de Miel|Honeymoons|Медовый месяц|شهر العسل|Volan-tantely|Lunas de miel
 Se connecter / S’inscrire|Log in / Sign up|Войти / Зарегистрироваться|تسجيل الدخول / إنشاء حساب|Hiditra / Hisoratra anarana|Iniciar sesión / Registrarse
+Mon compte|My account|Мой аккаунт|حسابي|Kaontiko|Mi cuenta
 Demander un devis|Request a quote|Запросить предложение|طلب عرض سعر|Mangataka tombam-bidy|Solicitar presupuesto
 Expertises|Our expertise|Наши услуги|خبراتنا|Ny fahaiza-manao|Especialidades
 Contact & Siège|Contact & Headquarters|Контакты и офис|الاتصال والمقر|Fifandraisana sy foibe|Contacto y sede
