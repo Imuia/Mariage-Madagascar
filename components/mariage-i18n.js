@@ -75,7 +75,20 @@ Découvrir la destination|Discover the destination|Открыть направл
 Avion charter • hélicoptère sur les liaisons|Charter plane • helicopter transfers|Чартерный самолёт • вертолётные трансферы|طائرة مستأجرة • تنقلات بالمروحية|Fiaramanidina charter • fitaterana helikoptera|Avión chárter • traslados en helicóptero
 Filtrer les destinations sur la carte|Filter destinations on the map|Фильтр направлений на карте|تصفية الوجهات على الخريطة|Sivano ny toerana eo amin’ny sarintany|Filtrar destinos en el mapa
 Mariage à Madagascar | Wedding Planner, Lune de Miel & Voyage de Noces|Wedding in Madagascar | Wedding Planner, Honeymoon & Romantic Getaways|Свадьба на Мадагаскаре | Организация свадеб, медовый месяц и путешествия|الزفاف في مدغشقر | تنظيم حفلات الزفاف وشهر العسل والرحلات|Fanambadiana eto Madagasikara | Wedding Planner, volan-tantely sy dia|Bodas en Madagascar | Wedding Planner, luna de miel y viajes
-Organisez votre mariage à Madagascar avec notre Wedding Planner : Nosy Be, Sainte-Marie, Tuléar et Antananarivo. Mariages sur mesure, lune de miel et voyages de noces.|Plan your wedding in Madagascar with our Wedding Planner: Nosy Be, Sainte-Marie, Toliara and Antananarivo. Tailor-made weddings, honeymoons and romantic trips.|Организуйте свадьбу на Мадагаскаре с нашим свадебным организатором: Нуси-Бе, Сент-Мари, Тулеар и Антананариву. Индивидуальные свадьбы, медовый месяц и путешествия.|نظّموا حفل زفافكم في مدغشقر مع منظّم حفلات الزفاف لدينا: نوسي بي وسانت ماري وتوليار وأنتاناناريفو. حفلات زفاف حسب الطلب وشهر عسل ورحلات رومانسية.|Amboary ny mariazinareo eto Madagasikara miaraka amin’ny Wedding Planner anay: Nosy Be, Sainte-Marie, Toliara ary Antananarivo. Mariazy namboarina manokana, volan-tantely sy dia.|Organiza tu boda en Madagascar con nuestro Wedding Planner: Nosy Be, Sainte-Marie, Toliara y Antananarivo. Bodas a medida, lunas de miel y viajes románticos.`;
+Organisez votre mariage à Madagascar avec notre Wedding Planner : Nosy Be, Sainte-Marie, Tuléar et Antananarivo. Mariages sur mesure, lune de miel et voyages de noces.|Plan your wedding in Madagascar with our Wedding Planner: Nosy Be, Sainte-Marie, Toliara and Antananarivo. Tailor-made weddings, honeymoons and romantic trips.|Организуйте свадьбу на Мадагаскаре с нашим свадебным организатором: Нуси-Бе, Сент-Мари, Тулеар и Антананариву. Индивидуальные свадьбы, медовый месяц и путешествия.|نظّموا حفل زفافكم في مدغشقر مع منظّم حفلات الزفاف لدينا: نوسي بي وسانت ماري وتوليار وأنتاناناريفو. حفلات زفاف حسب الطلب وشهر عسل ورحلات رومانسية.|Amboary ny mariazinareo eto Madagasikara miaraka amin’ny Wedding Planner anay: Nosy Be, Sainte-Marie, Toliara ary Antananarivo. Mariazy namboarina manokana, volan-tantely sy dia.|Organiza tu boda en Madagascar con nuestro Wedding Planner: Nosy Be, Sainte-Marie, Toliara y Antananarivo. Bodas a medida, lunas de miel y viajes románticos.
+Voir le produit|View product|Посмотреть предложение|عرض المنتج|Jereo ny vokatra|Ver producto
+Wedding Planner|Wedding Planner|Организатор свадеб|منظّم حفلات الزفاف|Mpikarakara mariazy|Organizador de bodas
+Travel Planner|Travel Planner|Организатор путешествий|منظّم الرحلات|Mpikarakara dia|Organizador de viajes
+Lune de Miel|Honeymoon|Медовый месяц|شهر العسل|Volan-tantely|Luna de miel
+À partir de|From|От|ابتداءً من|Manomboka amin’ny|Desde
+A partir de|From|От|ابتداءً من|Manomboka amin’ny|Desde
+Nosy Saba|Nosy Saba|Нуси-Саба|نوسي سابا|Nosy Saba|Nosy Saba
+Confidentielle|Private|Уединённая|خاصة|Manokana|Íntima
+Séjour Romantique à|Romantic stay in|Романтический отдых в|إقامة رومانسية في|Fijanonana romantika any|Estancia romántica en
+Voyage de Noces|Honeymoon Trip|Свадебное путешествие|رحلة شهر العسل|Dia volan-tantely|Viaje de novios
+Vol retour vers Antananarivo|Return flight to Antananarivo|Обратный рейс в Антананариву|رحلة العودة إلى أنتاناناريفو|Sidina miverina any Antananarivo|Vuelo de regreso a Antananarivo
+Retour depuis|Return from|Возвращение из|العودة من|Fiverenana avy any|Regreso desde
+Découvrir Nosy Saba|Discover Nosy Saba|Открыть Нуси-Саба|اكتشفوا نوسي سابا|Fantaro Nosy Saba|Descubrir Nosy Saba`;
 const languages=['fr','en','ru','ar','mg','es'];
 const storageKey='mm-language';
 const dictionaries={};
@@ -91,7 +104,16 @@ let lang='fr';
 const excluded='script,style,noscript,svg,option,[data-mm-no-translate],.material-symbols-outlined';
 function translate(source){
   const map=dictionaries[lang]||dictionaries.fr;
-  return map.get(key(source))||source;
+  const exact=map.get(key(source));
+  if(exact)return exact;
+  if(lang==='fr')return source;
+  let result=String(source);
+  const fragments=Array.from(map.entries()).filter(([k,v])=>k.length>=4&&v!==k).sort((a,b)=>b[0].length-a[0].length);
+  for(const [from,to] of fragments){
+    const escaped=from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    result=result.replace(new RegExp(escaped,'gi'),to);
+  }
+  return result;
 }
 function translateText(node){
   const p=node.parentElement;
