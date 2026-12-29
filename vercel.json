@@ -57,6 +57,141 @@
       "permanent": true
     },
     {
+      "source": "/cgv-transport-aerien.html",
+      "destination": "/cgv-transport-aerien",
+      "permanent": true
+    },
+    {
+      "source": "/conciergerie.html",
+      "destination": "/conciergerie",
+      "permanent": true
+    },
+    {
+      "source": "/destinations-mobilite.html",
+      "destination": "/destinations-mobilite",
+      "permanent": true
+    },
+    {
+      "source": "/diego-suarez.html",
+      "destination": "/diego-suarez",
+      "permanent": true
+    },
+    {
+      "source": "/evenements-prives.html",
+      "destination": "/evenements-prives",
+      "permanent": true
+    },
+    {
+      "source": "/lune-de-miel.html",
+      "destination": "/lune-de-miel",
+      "permanent": true
+    },
+    {
+      "source": "/lune-de-miel-diego-suarez.html",
+      "destination": "/lune-de-miel-diego-suarez",
+      "permanent": true
+    },
+    {
+      "source": "/lune-de-miel-morondava.html",
+      "destination": "/lune-de-miel-morondava",
+      "permanent": true
+    },
+    {
+      "source": "/lune-de-miel-sainte-marie.html",
+      "destination": "/lune-de-miel-sainte-marie",
+      "permanent": true
+    },
+    {
+      "source": "/lune-de-miel-tulear-itineraire-tropical.html",
+      "destination": "/lune-de-miel-tulear-itineraire-tropical",
+      "permanent": true
+    },
+    {
+      "source": "/mariage.html",
+      "destination": "/mariage",
+      "permanent": true
+    },
+    {
+      "source": "/mariage-a-sainte-marie.html",
+      "destination": "/mariage-a-sainte-marie",
+      "permanent": true
+    },
+    {
+      "source": "/mariage-tulear.html",
+      "destination": "/mariage-tulear",
+      "permanent": true
+    },
+    {
+      "source": "/mentions-legales.html",
+      "destination": "/mentions-legales",
+      "permanent": true
+    },
+    {
+      "source": "/morondava.html",
+      "destination": "/morondava",
+      "permanent": true
+    },
+    {
+      "source": "/nos-lieux-mariage-madagascar.html",
+      "destination": "/nos-lieux-mariage-madagascar",
+      "permanent": true
+    },
+    {
+      "source": "/nosy-be.html",
+      "destination": "/nosy-be",
+      "permanent": true
+    },
+    {
+      "source": "/organisateur-de-mariage-antananarivo.html",
+      "destination": "/organisateur-de-mariage-antananarivo",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy.html",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/sainte-marie-mariage-sejours-luxe.html",
+      "destination": "/sainte-marie-mariage-sejours-luxe",
+      "permanent": true
+    },
+    {
+      "source": "/terms-and-conditions.html",
+      "destination": "/terms-and-conditions",
+      "permanent": true
+    },
+    {
+      "source": "/travel-planner.html",
+      "destination": "/travel-planner",
+      "permanent": true
+    },
+    {
+      "source": "/wedding-planner.html",
+      "destination": "/wedding-planner",
+      "permanent": true
+    },
+    {
+      "source": "/corporate.html",
+      "destination": "/corporate",
+      "permanent": true
+    },
+    {
+      "source": "/blog-wedding-planner-nosy-be.html",
+      "destination": "/blog-wedding-planner-nosy-be",
+      "permanent": true
+    },
+    {
+      "source": "/contact-mariage-madagascar-nosy-be.html",
+      "destination": "/contact-mariage-madagascar-nosy-be",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -69,6 +204,114 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/cgv-transport-aerien",
+      "destination": "/cgv-transport-aerien.html"
+    },
+    {
+      "source": "/conciergerie",
+      "destination": "/conciergerie.html"
+    },
+    {
+      "source": "/destinations-mobilite",
+      "destination": "/destinations-mobilite.html"
+    },
+    {
+      "source": "/diego-suarez",
+      "destination": "/diego-suarez.html"
+    },
+    {
+      "source": "/evenements-prives",
+      "destination": "/evenements-prives.html"
+    },
+    {
+      "source": "/lune-de-miel",
+      "destination": "/lune-de-miel.html"
+    },
+    {
+      "source": "/lune-de-miel-diego-suarez",
+      "destination": "/lune-de-miel-diego-suarez.html"
+    },
+    {
+      "source": "/lune-de-miel-morondava",
+      "destination": "/lune-de-miel-morondava.html"
+    },
+    {
+      "source": "/lune-de-miel-sainte-marie",
+      "destination": "/lune-de-miel-sainte-marie.html"
+    },
+    {
+      "source": "/lune-de-miel-tulear-itineraire-tropical",
+      "destination": "/lune-de-miel-tulear-itineraire-tropical.html"
+    },
+    {
+      "source": "/mariage",
+      "destination": "/mariage.html"
+    },
+    {
+      "source": "/mariage-a-sainte-marie",
+      "destination": "/mariage-a-sainte-marie.html"
+    },
+    {
+      "source": "/mariage-tulear",
+      "destination": "/mariage-tulear.html"
+    },
+    {
+      "source": "/mentions-legales",
+      "destination": "/mentions-legales.html"
+    },
+    {
+      "source": "/morondava",
+      "destination": "/morondava.html"
+    },
+    {
+      "source": "/nos-lieux-mariage-madagascar",
+      "destination": "/nos-lieux-mariage-madagascar.html"
+    },
+    {
+      "source": "/nosy-be",
+      "destination": "/nosy-be.html"
+    },
+    {
+      "source": "/organisateur-de-mariage-antananarivo",
+      "destination": "/organisateur-de-mariage-antananarivo.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/sainte-marie-mariage-sejours-luxe",
+      "destination": "/sainte-marie-mariage-sejours-luxe.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions.html"
+    },
+    {
+      "source": "/travel-planner",
+      "destination": "/travel-planner.html"
+    },
+    {
+      "source": "/wedding-planner",
+      "destination": "/wedding-planner.html"
+    },
+    {
+      "source": "/corporate",
+      "destination": "/corporate.html"
+    },
+    {
+      "source": "/blog-wedding-planner-nosy-be",
+      "destination": "/blog-wedding-planner-nosy-be.html"
+    },
+    {
+      "source": "/contact-mariage-madagascar-nosy-be",
+      "destination": "/contact-mariage-madagascar-nosy-be.html"
+    },
     {
       "source": "/:slug([^/.]+)",
       "destination": "/route.html?slug=:slug"
